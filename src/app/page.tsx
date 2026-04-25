@@ -16,89 +16,6 @@ import { courseStorage } from '@/utils/courseStorage';
 import { facilityStorage } from '@/utils/facilityStorage';
 import heroBg from '@/assets/hero-bg.jpg';
 
-// Helper function to organize courses into dynamic categories
-const organizeCourses = (courses: any[]) => {
-  if (!courses || courses.length === 0) {
-    return [];
-  }
-
-  // Group courses by category
-  const groupedCourses: Record<string, any[]> = courses.reduce((acc, course) => {
-    const category = course.category || 'OTHER';
-    if (!acc[category]) {
-      acc[category] = [];
-    }
-    acc[category].push(course);
-    return acc;
-  }, {});
-
-  // Convert to array and create category objects
-  const categoryObjects = Object.entries(groupedCourses).map(([category, categoryCourses]) => {
-    // Define category display info
-    const categoryInfo = getCategoryDisplayInfo(category);
-    
-    return {
-      id: category.toLowerCase(),
-      name: categoryInfo.name,
-      description: categoryInfo.description,
-      icon: categoryInfo.icon,
-      courses: categoryCourses.slice(0, 4) // Limit to 4 courses per category
-    };
-  });
-
-  // Sort categories by priority and then by course count
-  return categoryObjects.sort((a, b) => {
-    const priorityOrder = ['BSC', 'BCOM', 'BMLT', 'DMLT', 'UPCOMING'];
-    const aIndex = priorityOrder.indexOf(a.id.toUpperCase());
-    const bIndex = priorityOrder.indexOf(b.id.toUpperCase());
-    
-    if (aIndex !== -1 && bIndex !== -1) return aIndex - bIndex;
-    if (aIndex !== -1) return -1;
-    if (bIndex !== -1) return 1;
-    
-    return b.courses.length - a.courses.length; // Sort by course count if not in priority list
-  });
-};
-
-// Helper function to get category display information
-const getCategoryDisplayInfo = (category: string) => {
-  const categoryMap = {
-    'BSC': {
-      name: 'BSC Programs',
-      description: 'Bachelor of Science programs',
-      icon: 'GraduationCap'
-    },
-    'BCOM': {
-      name: 'BCOM Programs',
-      description: 'Bachelor of Commerce programs',
-      icon: 'Briefcase'
-    },
-    'BMLT': {
-      name: 'BMLT Programs',
-      description: 'Bachelor of Medical Laboratory Technology programs',
-      icon: 'Stethoscope'
-    },
-    'DMLT': {
-      name: 'DMLT Programs',
-      description: 'Diploma in Medical Laboratory Technology programs',
-      icon: 'Award'
-    },
-    'UPCOMING': {
-      name: 'Upcoming Programs',
-      description: 'Future programs launching soon',
-      icon: 'TrendingUp'
-    }
-  };
-
-  // Default for unknown categories
-  const defaultInfo = {
-    name: `${category} Programs`,
-    description: `${category} programs`,
-    icon: 'BookOpen'
-  };
-
-  return categoryMap[category] || defaultInfo;
-};
 
 const HomePage = () => {
   const [loading, setLoading] = useState(true);
@@ -110,6 +27,7 @@ const HomePage = () => {
   const [facilityModal, setFacilityModal] = useState(false);
   const [coursesData, setCoursesData] = useState<any[]>([]);
   const [testimonials, setTestimonials] = useState<any[]>([]);
+  const [sections, setSections] = useState<any[]>([]);
   const [showNotification, setShowNotification] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [collegeInfo, setCollegeInfo] = useState({
@@ -118,6 +36,101 @@ const HomePage = () => {
     description: ''
   });
   const heroRef = useRef(null);
+
+  // Helper function to organize courses into dynamic categories
+  const organizeCourses = (courses: any[]) => {
+    if (!courses || courses.length === 0) {
+      return [];
+    }
+
+    // Group courses by category
+    const groupedCourses: Record<string, any[]> = courses.reduce((acc, course) => {
+      const category = course.category || 'OTHER';
+      if (!acc[category]) {
+        acc[category] = [];
+      }
+      acc[category].push(course);
+      return acc;
+    }, {});
+
+    // Convert to array and create category objects
+    const categoryObjects = Object.entries(groupedCourses).map(([category, categoryCourses]) => {
+      // Define category display info
+      const categoryInfo = getCategoryDisplayInfo(category);
+      
+      return {
+        id: category.toLowerCase(),
+        name: categoryInfo.name,
+        description: categoryInfo.description,
+        icon: categoryInfo.icon,
+        courses: categoryCourses.slice(0, 4) // Limit to 4 courses per category
+      };
+    });
+
+    // Sort categories by priority and then by course count
+    return categoryObjects.sort((a, b) => {
+      const priorityOrder = ['BSC', 'BCOM', 'BMLT', 'DMLT', 'UPCOMING'];
+      const aIndex = priorityOrder.indexOf(a.id.toUpperCase());
+      const bIndex = priorityOrder.indexOf(b.id.toUpperCase());
+      
+      if (aIndex !== -1 && bIndex !== -1) return aIndex - bIndex;
+      if (aIndex !== -1) return -1;
+      if (bIndex !== -1) return 1;
+      
+      return b.courses.length - a.courses.length; // Sort by course count if not in priority list
+    });
+  };
+
+  // Helper function to get category display information
+  const getCategoryDisplayInfo = (category: string) => {
+    // First try to find matching section from database
+    const section = sections.find(s => s.name === category);
+    if (section) {
+      return {
+        name: section.title,
+        description: `${section.title}`,
+        icon: 'BookOpen'
+      };
+    }
+
+    // Fallback to hardcoded mapping for known categories
+    const categoryMap = {
+      'BSC': {
+        name: 'BSC',
+        description: 'Bachelor of Science',
+        icon: 'GraduationCap'
+      },
+      'BCOM': {
+        name: 'BCOM',
+        description: 'Bachelor of Commerce',
+        icon: 'Briefcase'
+      },
+      'BMLT': {
+        name: 'BMLT',
+        description: 'Bachelor of Medical Laboratory Technology',
+        icon: 'Stethoscope'
+      },
+      'DMLT': {
+        name: 'DMLT',
+        description: 'Diploma in Medical Laboratory Technology',
+        icon: 'Award'
+      },
+      'UPCOMING': {
+        name: 'UPCOMING',
+        description: 'Future programs launching soon',
+        icon: 'TrendingUp'
+      }
+    };
+
+    // Default for unknown categories
+    const defaultInfo = {
+      name: `${category}`,
+      description: `${category}`,
+      icon: 'BookOpen'
+    };
+
+    return categoryMap[category] || defaultInfo;
+  };
 
   useEffect(() => {
     setMounted(true);
@@ -155,8 +168,23 @@ const HomePage = () => {
       }
     };
     
+    // Load sections from MongoDB
+    const loadSections = async () => {
+      try {
+        const response = await fetch('/api/sections');
+        if (response.ok) {
+          const sectionsData = await response.json();
+          setSections(sectionsData);
+        }
+      } catch (error) {
+        console.error('Error loading sections:', error);
+        setSections([]);
+      }
+    };
+    
     if (mounted) {
       loadCourses();
+      loadSections();
     }
   }, [mounted]);
 
@@ -383,7 +411,7 @@ const HomePage = () => {
                     </div>
                     <p className="text-sm text-muted-foreground mb-3">{category.description}</p>
                     <div className="flex items-center justify-between text-xs text-muted-foreground">
-                      <span>{category.courses.length} Programs Available</span>
+                      <span>{category.courses.length} Available</span>
                       <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
                     </div>
                   </motion.div>

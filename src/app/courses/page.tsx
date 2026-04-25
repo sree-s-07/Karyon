@@ -32,15 +32,17 @@ const CoursesPage = () => {
   // Helper function to get category display info
   const getCategoryDisplayInfo = (category: string) => {
     const categoryMap = {
-      'BSC': { title: 'BSC - Bachelor of Science', color: 'bg-blue-100 text-blue-800' },
-      'BCOM': { title: 'BCOM - Bachelor of Commerce', color: 'bg-green-100 text-green-800' },
-      'BMLT': { title: 'BMLT - Bachelor of Medical Laboratory Technology', color: 'bg-purple-100 text-purple-800' },
-      'DMLT': { title: 'DMLT - Diploma in Medical Laboratory Technology', color: 'bg-orange-100 text-orange-800' },
-      'UPCOMING': { title: 'UPCOMING COURSES', color: 'bg-gray-100 text-gray-800' }
+      'BBA': { title: 'BBA', color: 'bg-blue-100 text-blue-800' },
+      'BCA': { title: 'BCA', color: 'bg-green-100 text-green-800' },
+      'BSC': { title: 'BSC', color: 'bg-purple-100 text-purple-800' },
+      'BCOM': { title: 'BCOM', color: 'bg-orange-100 text-orange-800' },
+      'BMLT': { title: 'BMLT', color: 'bg-pink-100 text-pink-800' },
+      'DMLT': { title: 'DMLT', color: 'bg-yellow-100 text-yellow-800' },
+      'UPCOMING': { title: 'UPCOMING', color: 'bg-gray-100 text-gray-800' }
     };
     
     return categoryMap[category] || { 
-      title: `${category} Programs`, 
+      title: `${category}`, 
       color: 'bg-gray-100 text-gray-800' 
     };
   };
