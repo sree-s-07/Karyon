@@ -106,7 +106,9 @@ export async function POST(request: NextRequest) {
 
       category,
 
-      icon: 'BookOpen'
+      icon: 'BookOpen',
+
+      addedBy: 'admin'
 
     };
 
@@ -206,23 +208,17 @@ export async function DELETE(request: NextRequest) {
 
     await connectDB();
 
-    const { searchParams } = new URL(request.url);
+const { searchParams } = new URL(request.url);
 
     const id = searchParams.get('id');
 
-    
-
     console.log('DEBUG: Deleting course with ID:', id);
-
-    
 
     if (!id) {
 
       return NextResponse.json({ error: 'Course ID is required' }, { status: 400 });
 
     }
-
-    
 
     const course = await Course.findByIdAndDelete(id);
 
@@ -234,19 +230,36 @@ export async function DELETE(request: NextRequest) {
 
     }
 
-    
-
     console.log('DEBUG: Course deleted successfully:', course);
 
     return NextResponse.json({ message: 'Course deleted successfully' });
 
-  } catch (error) {
-
+} catch (error) {
     console.error('Error deleting course:', error);
-
     return NextResponse.json({ error: 'Failed to delete course' }, { status: 500 });
-
   }
+}
+
+export async function GET_COUNT(request: NextRequest) {
+
+try {
+
+console.log('DEBUG: GET /api/courses/count called');
+
+await connectDB();
+
+const count = await Course.countDocuments();
+
+console.log('DEBUG: Total courses count:', count);
+
+return NextResponse.json({ count });
+
+} catch (error) {
+
+console.error('Error getting course count:', error);
+
+return NextResponse.json({ error: 'Failed to get course count' }, { status: 500 });
 
 }
 
+}

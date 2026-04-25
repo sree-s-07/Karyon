@@ -79,7 +79,7 @@ const GalleryPage = () => {
             ))}
           </div>
 
-          <motion.div layout className="grid grid-cols-2 md:grid-cols-3 gap-4">
+          <motion.div layout className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
             <AnimatePresence mode="popLayout">
               {filtered.map((img, i) => (
                 <ScrollReveal key={img.id} delay={i * 0.05}>
@@ -90,17 +90,17 @@ const GalleryPage = () => {
                     exit={{ opacity: 0, scale: 0.8 }}
                     whileHover={{ scale: 1.05, zIndex: 10 }}
                     onClick={() => setLightbox(img.id)}
-                    className={`relative rounded-2xl overflow-hidden cursor-pointer group aspect-square ${img.imageUrl ? '' : `bg-gradient-to-br ${colors[i % 3]}`}`}
+                    className={`relative rounded-xl overflow-hidden cursor-pointer group aspect-[4/3] w-full max-w-[280px] mx-auto ${img.imageUrl ? '' : `bg-gradient-to-br ${colors[i % 3]}`}`}
                   >
                     {img.imageUrl ? (
                       <img src={img.imageUrl} alt={img.title} className="w-full h-full object-cover" />
                     ) : (
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <span className="text-foreground/60 font-display font-bold text-lg">{img.title}</span>
+                        <span className="text-foreground/60 font-display font-bold text-sm">{img.title}</span>
                       </div>
                     )}
                     <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/20 transition-colors flex items-center justify-center">
-                      <ZoomIn className="text-primary-foreground opacity-0 group-hover:opacity-100 transition-opacity" size={32} />
+                      <ZoomIn className="text-primary-foreground opacity-0 group-hover:opacity-100 transition-opacity" size={24} />
                     </div>
                   </motion.div>
                 </ScrollReveal>
@@ -117,37 +117,48 @@ const GalleryPage = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/80"
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm"
             onClick={() => setLightbox(null)}
           >
             {/* X button on the overlay background */}
             <button 
               onClick={() => setLightbox(null)} 
-              className="absolute top-4 right-4 p-3 rounded-full bg-background/80 text-foreground hover:bg-background transition-colors z-50"
+              className="absolute top-4 right-4 p-2 rounded-full bg-white/20 text-white hover:bg-white/30 transition-all duration-200 z-50 backdrop-blur-sm"
               title="Close"
             >
               <X size={24} />
             </button>
             
             <motion.div
-              initial={{ scale: 0.5 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0.5 }}
-              transition={{ type: "spring", stiffness: 300, damping: 25 }}
-              className="glass-panel rounded-3xl p-8 max-w-md w-full text-center"
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 400, damping: 25, duration: 0.3 }}
+              className="relative max-w-[90vw] max-h-[90vh] w-full h-full flex items-center justify-center"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className={`aspect-video rounded-2xl ${galleryImages.find(g => g.id === lightbox)?.imageUrl ? '' : `bg-gradient-to-br ${colors[lightbox % 3]}`} flex items-center justify-center mb-4`}>
+              <div className="relative w-full h-full flex items-center justify-center">
                 {galleryImages.find(g => g.id === lightbox)?.imageUrl ? (
-                  <img src={galleryImages.find(g => g.id === lightbox)?.imageUrl} alt={galleryImages.find(g => g.id === lightbox)?.title} className="w-full h-full object-cover rounded-2xl" />
+                  <img 
+                    src={galleryImages.find(g => g.id === lightbox)?.imageUrl} 
+                    alt={galleryImages.find(g => g.id === lightbox)?.title} 
+                    className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
+                  />
                 ) : (
-                  <span className="text-foreground/60 font-display font-bold text-xl">
-                    {galleryImages.find(g => g.id === lightbox)?.title}
-                  </span>
+                  <div className={`w-full max-w-2xl h-96 bg-gradient-to-br ${colors[lightbox % 3]} rounded-2xl flex items-center justify-center shadow-2xl`}>
+                    <span className="text-white/80 font-display font-bold text-4xl">
+                      {galleryImages.find(g => g.id === lightbox)?.title}
+                    </span>
+                  </div>
+                )}
+                {galleryImages.find(g => g.id === lightbox)?.title && (
+                  <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent rounded-b-lg">
+                    <p className="text-white font-display font-semibold text-lg">{galleryImages.find(g => g.id === lightbox)?.title}</p>
+                    <p className="text-white/70 text-sm">{galleryImages.find(g => g.id === lightbox)?.category}</p>
+                  </div>
                 )}
               </div>
-              <p className="font-display font-semibold">{galleryImages.find(g => g.id === lightbox)?.title}</p>
-              <p className="text-sm text-muted-foreground">{galleryImages.find(g => g.id === lightbox)?.category}</p>
             </motion.div>
           </motion.div>
         )}

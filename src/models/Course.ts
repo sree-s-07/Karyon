@@ -28,8 +28,13 @@ const CourseSchema = new mongoose.Schema({
   category: {
     type: String,
     required: true,
-    enum: ['BSC', 'BCOM', 'BMLT', 'DMLT', 'UPCOMING'],
     trim: true
+  },
+  addedBy: {
+    type: String,
+    required: true,
+    trim: true,
+    default: 'admin'
   }
 }, {
   timestamps: true

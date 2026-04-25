@@ -17,7 +17,6 @@ const sidebarLinks = [
   { label: 'Courses', path: '/admin/courses', icon: BookOpen },
   { label: 'Gallery', path: '/admin/gallery', icon: Image },
   { label: 'Facilities', path: '/admin/facilities', icon: Building2 },
-  { label: 'Admissions', path: '/admin/admissions', icon: GraduationCap },
   { label: 'Enquiries', path: '/admin/enquiries', icon: MessageSquare },
   { label: 'Testimonials', path: '/admin/testimonials', icon: Quote },
   { label: 'Content', path: '/admin/content', icon: FileText },

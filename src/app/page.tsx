@@ -16,51 +16,88 @@ import { courseStorage } from '@/utils/courseStorage';
 import { facilityStorage } from '@/utils/facilityStorage';
 import heroBg from '@/assets/hero-bg.jpg';
 
-// Helper function to organize courses into categories
+// Helper function to organize courses into dynamic categories
 const organizeCourses = (courses: any[]) => {
-  const bscCourses = courses.filter(course => course.category === 'BSC').slice(0, 4);
-  const bcomCourses = courses.filter(course => course.category === 'BCOM').slice(0, 3);
-  const bmltCourses = courses.filter(course => course.category === 'BMLT').slice(0, 3);
-  const dmltCourses = courses.filter(course => course.category === 'DMLT').slice(0, 3);
-  const upcomingCourses = courses.filter(course => course.category === 'UPCOMING').slice(0, 3);
+  if (!courses || courses.length === 0) {
+    return [];
+  }
 
-  return [
-    {
-      id: 'bsc',
-      name: "BSC Programs",
-      description: "Bachelor of Science programs",
-      icon: "GraduationCap",
-      courses: bscCourses
-    },
-    {
-      id: 'bcom',
-      name: "BCOM Programs", 
-      description: "Bachelor of Commerce programs",
-      icon: "Briefcase",
-      courses: bcomCourses
-    },
-    {
-      id: 'bmlt',
-      name: "BMLT Programs",
-      description: "Bachelor of Medical Laboratory Technology programs",
-      icon: "Stethoscope",
-      courses: bmltCourses
-    },
-    {
-      id: 'dmlt',
-      name: "DMLT Programs",
-      description: "Diploma in Medical Laboratory Technology programs",
-      icon: "Award",
-      courses: dmltCourses
-    },
-    {
-      id: 'upcoming',
-      name: "Upcoming Programs",
-      description: "Future programs launching soon",
-      icon: "TrendingUp",
-      courses: upcomingCourses
+  // Group courses by category
+  const groupedCourses: Record<string, any[]> = courses.reduce((acc, course) => {
+    const category = course.category || 'OTHER';
+    if (!acc[category]) {
+      acc[category] = [];
     }
-  ];
+    acc[category].push(course);
+    return acc;
+  }, {});
+
+  // Convert to array and create category objects
+  const categoryObjects = Object.entries(groupedCourses).map(([category, categoryCourses]) => {
+    // Define category display info
+    const categoryInfo = getCategoryDisplayInfo(category);
+    
+    return {
+      id: category.toLowerCase(),
+      name: categoryInfo.name,
+      description: categoryInfo.description,
+      icon: categoryInfo.icon,
+      courses: categoryCourses.slice(0, 4) // Limit to 4 courses per category
+    };
+  });
+
+  // Sort categories by priority and then by course count
+  return categoryObjects.sort((a, b) => {
+    const priorityOrder = ['BSC', 'BCOM', 'BMLT', 'DMLT', 'UPCOMING'];
+    const aIndex = priorityOrder.indexOf(a.id.toUpperCase());
+    const bIndex = priorityOrder.indexOf(b.id.toUpperCase());
+    
+    if (aIndex !== -1 && bIndex !== -1) return aIndex - bIndex;
+    if (aIndex !== -1) return -1;
+    if (bIndex !== -1) return 1;
+    
+    return b.courses.length - a.courses.length; // Sort by course count if not in priority list
+  });
+};
+
+// Helper function to get category display information
+const getCategoryDisplayInfo = (category: string) => {
+  const categoryMap = {
+    'BSC': {
+      name: 'BSC Programs',
+      description: 'Bachelor of Science programs',
+      icon: 'GraduationCap'
+    },
+    'BCOM': {
+      name: 'BCOM Programs',
+      description: 'Bachelor of Commerce programs',
+      icon: 'Briefcase'
+    },
+    'BMLT': {
+      name: 'BMLT Programs',
+      description: 'Bachelor of Medical Laboratory Technology programs',
+      icon: 'Stethoscope'
+    },
+    'DMLT': {
+      name: 'DMLT Programs',
+      description: 'Diploma in Medical Laboratory Technology programs',
+      icon: 'Award'
+    },
+    'UPCOMING': {
+      name: 'Upcoming Programs',
+      description: 'Future programs launching soon',
+      icon: 'TrendingUp'
+    }
+  };
+
+  // Default for unknown categories
+  const defaultInfo = {
+    name: `${category} Programs`,
+    description: `${category} programs`,
+    icon: 'BookOpen'
+  };
+
+  return categoryMap[category] || defaultInfo;
 };
 
 const HomePage = () => {
@@ -326,7 +363,11 @@ const HomePage = () => {
                     className="glass-panel rounded-2xl p-6 h-full cursor-pointer group"
                   >
                     <div className="w-12 h-12 rounded-xl gradient-primary-bg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                      {category.icon === "GraduationCap" ? <GraduationCap size={22} className="text-primary-foreground" /> : <Award size={22} className="text-primary-foreground" />}
+                      {category.icon === "GraduationCap" && <GraduationCap size={22} className="text-primary-foreground" />}
+                      {category.icon === "Award" && <Award size={22} className="text-primary-foreground" />}
+                      {category.icon === "Stethoscope" && <Stethoscope size={22} className="text-primary-foreground" />}
+                      {category.icon === "BookOpen" && <BookOpen size={22} className="text-primary-foreground" />}
+                      {!["GraduationCap", "Award", "Stethoscope", "BookOpen"].includes(category.icon) && <BookOpen size={22} className="text-primary-foreground" />}
                     </div>
                     <div className="flex items-center gap-2 mb-2">
                       <h3 className="font-display font-bold text-lg">{category.name}</h3>
@@ -337,11 +378,7 @@ const HomePage = () => {
                         category.id === 'dmlt' ? 'bg-orange-100 text-orange-800' :
                         'bg-gray-100 text-gray-800'
                       }`}>
-                        {category.id === 'bsc' ? 'BSC' :
-                         category.id === 'bcom' ? 'BCOM' :
-                         category.id === 'bmlt' ? 'BMLT' :
-                         category.id === 'dmlt' ? 'DMLT' :
-                         'Upcoming'}
+                        {category.id.toUpperCase()}
                       </span>
                     </div>
                     <p className="text-sm text-muted-foreground mb-3">{category.description}</p>
