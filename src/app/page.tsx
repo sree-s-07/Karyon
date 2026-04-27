@@ -16,52 +16,6 @@ import { courseStorage } from '@/utils/courseStorage';
 import { facilityStorage } from '@/utils/facilityStorage';
 import heroBg from '@/assets/hero-bg.jpg';
 
-// Helper function to organize courses into categories
-const organizeCourses = (courses: any[]) => {
-  const bscCourses = courses.filter(course => course.category === 'BSC').slice(0, 4);
-  const bcomCourses = courses.filter(course => course.category === 'BCOM').slice(0, 3);
-  const bmltCourses = courses.filter(course => course.category === 'BMLT').slice(0, 3);
-  const dmltCourses = courses.filter(course => course.category === 'DMLT').slice(0, 3);
-  const upcomingCourses = courses.filter(course => course.category === 'UPCOMING').slice(0, 3);
-
-  return [
-    {
-      id: 'bsc',
-      name: "BSC Programs",
-      description: "Bachelor of Science programs",
-      icon: "GraduationCap",
-      courses: bscCourses
-    },
-    {
-      id: 'bcom',
-      name: "BCOM Programs", 
-      description: "Bachelor of Commerce programs",
-      icon: "Briefcase",
-      courses: bcomCourses
-    },
-    {
-      id: 'bmlt',
-      name: "BMLT Programs",
-      description: "Bachelor of Medical Laboratory Technology programs",
-      icon: "Stethoscope",
-      courses: bmltCourses
-    },
-    {
-      id: 'dmlt',
-      name: "DMLT Programs",
-      description: "Diploma in Medical Laboratory Technology programs",
-      icon: "Award",
-      courses: dmltCourses
-    },
-    {
-      id: 'upcoming',
-      name: "Upcoming Programs",
-      description: "Future programs launching soon",
-      icon: "TrendingUp",
-      courses: upcomingCourses
-    }
-  ];
-};
 
 const HomePage = () => {
   const [loading, setLoading] = useState(true);
@@ -73,6 +27,7 @@ const HomePage = () => {
   const [facilityModal, setFacilityModal] = useState(false);
   const [coursesData, setCoursesData] = useState<any[]>([]);
   const [testimonials, setTestimonials] = useState<any[]>([]);
+  const [sections, setSections] = useState<any[]>([]);
   const [showNotification, setShowNotification] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [collegeInfo, setCollegeInfo] = useState({
@@ -81,6 +36,101 @@ const HomePage = () => {
     description: ''
   });
   const heroRef = useRef(null);
+
+  // Helper function to organize courses into dynamic categories
+  const organizeCourses = (courses: any[]) => {
+    if (!courses || courses.length === 0) {
+      return [];
+    }
+
+    // Group courses by category
+    const groupedCourses: Record<string, any[]> = courses.reduce((acc, course) => {
+      const category = course.category || 'OTHER';
+      if (!acc[category]) {
+        acc[category] = [];
+      }
+      acc[category].push(course);
+      return acc;
+    }, {});
+
+    // Convert to array and create category objects
+    const categoryObjects = Object.entries(groupedCourses).map(([category, categoryCourses]) => {
+      // Define category display info
+      const categoryInfo = getCategoryDisplayInfo(category);
+      
+      return {
+        id: category.toLowerCase(),
+        name: categoryInfo.name,
+        description: categoryInfo.description,
+        icon: categoryInfo.icon,
+        courses: categoryCourses.slice(0, 4) // Limit to 4 courses per category
+      };
+    });
+
+    // Sort categories by priority and then by course count
+    return categoryObjects.sort((a, b) => {
+      const priorityOrder = ['BSC', 'BCOM', 'BMLT', 'DMLT', 'UPCOMING'];
+      const aIndex = priorityOrder.indexOf(a.id.toUpperCase());
+      const bIndex = priorityOrder.indexOf(b.id.toUpperCase());
+      
+      if (aIndex !== -1 && bIndex !== -1) return aIndex - bIndex;
+      if (aIndex !== -1) return -1;
+      if (bIndex !== -1) return 1;
+      
+      return b.courses.length - a.courses.length; // Sort by course count if not in priority list
+    });
+  };
+
+  // Helper function to get category display information
+  const getCategoryDisplayInfo = (category: string) => {
+    // First try to find matching section from database
+    const section = sections.find(s => s.name === category);
+    if (section) {
+      return {
+        name: section.title,
+        description: `${section.title}`,
+        icon: 'BookOpen'
+      };
+    }
+
+    // Fallback to hardcoded mapping for known categories
+    const categoryMap = {
+      'BSC': {
+        name: 'BSC',
+        description: 'Bachelor of Science',
+        icon: 'GraduationCap'
+      },
+      'BCOM': {
+        name: 'BCOM',
+        description: 'Bachelor of Commerce',
+        icon: 'Briefcase'
+      },
+      'BMLT': {
+        name: 'BMLT',
+        description: 'Bachelor of Medical Laboratory Technology',
+        icon: 'Stethoscope'
+      },
+      'DMLT': {
+        name: 'DMLT',
+        description: 'Diploma in Medical Laboratory Technology',
+        icon: 'Award'
+      },
+      'UPCOMING': {
+        name: 'UPCOMING',
+        description: 'Future programs launching soon',
+        icon: 'TrendingUp'
+      }
+    };
+
+    // Default for unknown categories
+    const defaultInfo = {
+      name: `${category}`,
+      description: `${category}`,
+      icon: 'BookOpen'
+    };
+
+    return categoryMap[category] || defaultInfo;
+  };
 
   useEffect(() => {
     setMounted(true);
@@ -118,8 +168,23 @@ const HomePage = () => {
       }
     };
     
+    // Load sections from MongoDB
+    const loadSections = async () => {
+      try {
+        const response = await fetch('/api/sections');
+        if (response.ok) {
+          const sectionsData = await response.json();
+          setSections(sectionsData);
+        }
+      } catch (error) {
+        console.error('Error loading sections:', error);
+        setSections([]);
+      }
+    };
+    
     if (mounted) {
       loadCourses();
+      loadSections();
     }
   }, [mounted]);
 
@@ -315,7 +380,27 @@ const HomePage = () => {
       {/* Featured Courses */}
       <section className="py-20">
         <div className="container mx-auto px-4">
-          <SectionHeading title="Our Courses" subtitle="Explore our comprehensive range of paramedical programs" />
+          <div className="text-center mb-12">
+          <motion.h2 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="text-3xl md:text-4xl font-display font-bold gradient-text mb-3"
+          >
+            Our Courses
+          </motion.h2>
+          <motion.p 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="text-white max-w-2xl mx-auto"
+          >
+            Explore our comprehensive range of paramedical programs
+          </motion.p>
+          <div className="w-20 h-1 gradient-primary-bg rounded-full mx-auto mt-4" />
+        </div>
           <div className="grid md:grid-cols-2 gap-6">
             {organizeCourses(coursesData).map((category, i) => (
               <ScrollReveal key={category.id} delay={i * 0.1}>
@@ -326,7 +411,11 @@ const HomePage = () => {
                     className="glass-panel rounded-2xl p-6 h-full cursor-pointer group"
                   >
                     <div className="w-12 h-12 rounded-xl gradient-primary-bg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                      {category.icon === "GraduationCap" ? <GraduationCap size={22} className="text-primary-foreground" /> : <Award size={22} className="text-primary-foreground" />}
+                      {category.icon === "GraduationCap" && <GraduationCap size={22} className="text-primary-foreground" />}
+                      {category.icon === "Award" && <Award size={22} className="text-primary-foreground" />}
+                      {category.icon === "Stethoscope" && <Stethoscope size={22} className="text-primary-foreground" />}
+                      {category.icon === "BookOpen" && <BookOpen size={22} className="text-primary-foreground" />}
+                      {!["GraduationCap", "Award", "Stethoscope", "BookOpen"].includes(category.icon) && <BookOpen size={22} className="text-primary-foreground" />}
                     </div>
                     <div className="flex items-center gap-2 mb-2">
                       <h3 className="font-display font-bold text-lg">{category.name}</h3>
@@ -337,16 +426,12 @@ const HomePage = () => {
                         category.id === 'dmlt' ? 'bg-orange-100 text-orange-800' :
                         'bg-gray-100 text-gray-800'
                       }`}>
-                        {category.id === 'bsc' ? 'BSC' :
-                         category.id === 'bcom' ? 'BCOM' :
-                         category.id === 'bmlt' ? 'BMLT' :
-                         category.id === 'dmlt' ? 'DMLT' :
-                         'Upcoming'}
+                        {category.id.toUpperCase()}
                       </span>
                     </div>
                     <p className="text-sm text-muted-foreground mb-3">{category.description}</p>
                     <div className="flex items-center justify-between text-xs text-muted-foreground">
-                      <span>{category.courses.length} Programs Available</span>
+                      <span>{category.courses.length} Available</span>
                       <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
                     </div>
                   </motion.div>
@@ -365,7 +450,27 @@ const HomePage = () => {
       {/* Facilities Preview */}
       <section className="py-20 mesh-bg">
         <div className="container mx-auto px-4">
-          <SectionHeading title="Our Facilities" subtitle="State-of-the-art infrastructure for quality education" />
+          <div className="text-center mb-12">
+          <motion.h2 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="text-3xl md:text-4xl font-display font-bold gradient-text mb-3"
+          >
+            Our Facilities
+          </motion.h2>
+          <motion.p 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="text-white max-w-2xl mx-auto"
+          >
+            State-of-the-art infrastructure for quality education
+          </motion.p>
+          <div className="w-20 h-1 gradient-primary-bg rounded-full mx-auto mt-4" />
+        </div>
           <div className="grid md:grid-cols-3 gap-6">
             {facilitiesData.slice(0, 3).map((f, i) => (
               <ScrollReveal key={f.id} delay={i * 0.15} direction="scale">
@@ -404,7 +509,27 @@ const HomePage = () => {
       {/* Testimonials */}
       <section className="py-20 overflow-hidden">
         <div className="container mx-auto px-4">
-          <SectionHeading title="Student Testimonials" subtitle="Hear from our successful graduates" />
+          <div className="text-center mb-12">
+          <motion.h2 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="text-3xl md:text-4xl font-display font-bold gradient-text mb-3"
+          >
+            Student Testimonials
+          </motion.h2>
+          <motion.p 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="text-white max-w-2xl mx-auto"
+          >
+            Hear from our successful graduates
+          </motion.p>
+          <div className="w-20 h-1 gradient-primary-bg rounded-full mx-auto mt-4" />
+        </div>
           
           {/* Testimonials Carousel */}
           <div className="relative">

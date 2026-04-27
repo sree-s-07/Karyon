@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import connectDB from '@/lib/mongodb';
 import Category from '../../../../models/Category.js';
+import Course from '@/models/Course';
 
 export async function GET() {
   try {
@@ -54,12 +55,22 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: 'Category ID is required' }, { status: 400 });
     }
     
-    const category = await Category.findByIdAndDelete(id);
+    const category = await Category.findById(id);
     if (!category) {
       return NextResponse.json({ error: 'Category not found' }, { status: 404 });
     }
+
+    // Cascade delete: Delete all courses in this category
+    const deletedCourses = await Course.deleteMany({ category: category.name });
+    console.log('DEBUG: Cascade deleted courses:', deletedCourses.deletedCount, 'courses from category:', category.name);
+
+    // Delete category
+    await Category.findByIdAndDelete(id);
     
-    return NextResponse.json({ message: 'Category deleted successfully' });
+    return NextResponse.json({ 
+      message: 'Category deleted successfully',
+      deletedCourses: deletedCourses.deletedCount
+    });
   } catch (error) {
     console.error('Error deleting category:', error);
     return NextResponse.json({ error: 'Failed to delete category' }, { status: 500 });

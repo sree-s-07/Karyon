@@ -1,0 +1,24 @@
+QUICK SETUP - Cloudinary Image Upload for Admin
+
+STEP 1: Create .env.local file in your project root
+STEP 2: Add these 3 lines with your Cloudinary credentials:
+
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key  
+CLOUDINARY_API_SECRET=your_api_secret
+
+STEP 3: Get your credentials from:
+- Go to https://cloudinary.com
+- Login → Dashboard
+- Copy: Cloud name, API Key, API Secret
+
+STEP 4: Restart your server (npm run dev)
+
+STEP 5: Test by adding a course with image in Admin Panel
+
+HOW IT WORKS:
+✅ Admin uploads image → Cloudinary storage
+✅ Cloudinary returns URL → Saved in database  
+✅ Main website displays image → From database URL
+
+The code is already complete - just need the environment variables!

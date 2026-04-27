@@ -5,7 +5,7 @@ import Testimonial from '@/models/Testimonial';
 export async function GET() {
   try {
     await connectDB();
-    const testimonials = await Testimonial.find({ status: 'Active' }).sort({ createdAt: -1 });
+    const testimonials = await Testimonial.find({ status: 'approved' }).sort({ createdAt: -1 });
     return NextResponse.json(testimonials);
   } catch (error) {
     console.error('Error fetching testimonials:', error);
@@ -27,6 +27,9 @@ export async function POST(request: NextRequest) {
     if (!body.avatar && body.name) {
       body.avatar = body.name.split(' ').map(w => w[0]).join('');
     }
+    
+    // Set status to pending for public submissions
+    body.status = 'pending';
     
     const testimonial = await Testimonial.create(body);
     return NextResponse.json(testimonial, { status: 201 });

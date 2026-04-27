@@ -14,6 +14,7 @@ const navLinks = [
   { label: 'Courses', path: '/courses' },
   { label: 'Facilities', path: '/facilities' },
   { label: 'Gallery', path: '/gallery' },
+  { label: 'Testimonials', path: '/testimonials' },
   { label: 'Admissions', path: '/admissions' },
   { label: 'Contact', path: '/contact' },
 ];
@@ -70,9 +71,6 @@ export const Navbar = () => {
             <button onClick={toggle} className="p-2 rounded-lg hover:bg-muted transition-colors">
               {isDark ? <Sun size={18} /> : <Moon size={18} />}
             </button>
-            <Link href="/admin" className="hidden md:block text-xs font-medium px-3 py-1.5 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity">
-              Admin
-            </Link>
             <button onClick={() => setIsOpen(!isOpen)} className="lg:hidden p-2">
               {isOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
@@ -108,9 +106,6 @@ export const Navbar = () => {
                   </Link>
                 </motion.div>
               ))}
-              <Link href="/admin" onClick={() => setIsOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-medium text-primary">
-                Admin Panel
-              </Link>
             </div>
           </motion.div>
         )}

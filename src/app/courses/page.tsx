@@ -14,18 +14,40 @@ const CoursesPage = () => {
   const [selected, setSelected] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Helper function to get courses by category
-  const getCoursesByCategory = (category: string) => {
-    return courses.filter(course => course.category === category);
+  // Helper function to group courses by category dynamically
+  const getGroupedCourses = () => {
+    const groupedCourses: Record<string, any[]> = {};
+    
+    courses.forEach(course => {
+      const category = course.category || 'OTHER';
+      if (!groupedCourses[category]) {
+        groupedCourses[category] = [];
+      }
+      groupedCourses[category].push(course);
+    });
+    
+    return groupedCourses;
   };
 
-  const categories = [
-    { id: 'BSC', title: 'BSC - Bachelor of Science', color: 'bg-blue-100 text-blue-800' },
-    { id: 'BCOM', title: 'BCOM - Bachelor of Commerce', color: 'bg-green-100 text-green-800' },
-    { id: 'BMLT', title: 'BMLT - Bachelor of Medical Laboratory Technology', color: 'bg-purple-100 text-purple-800' },
-    { id: 'DMLT', title: 'DMLT - Diploma in Medical Laboratory Technology', color: 'bg-orange-100 text-orange-800' },
-    { id: 'UPCOMING', title: 'UPCOMING COURSES', color: 'bg-gray-100 text-gray-800' }
-  ];
+  // Helper function to get category display info
+  const getCategoryDisplayInfo = (category: string) => {
+    const categoryMap = {
+      'BBA': { title: 'BBA', color: 'bg-blue-100 text-blue-800' },
+      'BCA': { title: 'BCA', color: 'bg-green-100 text-green-800' },
+      'BSC': { title: 'BSC', color: 'bg-purple-100 text-purple-800' },
+      'BCOM': { title: 'BCOM', color: 'bg-orange-100 text-orange-800' },
+      'BMLT': { title: 'BMLT', color: 'bg-pink-100 text-pink-800' },
+      'DMLT': { title: 'DMLT', color: 'bg-yellow-100 text-yellow-800' },
+      'UPCOMING': { title: 'UPCOMING', color: 'bg-gray-100 text-gray-800' }
+    };
+    
+    return categoryMap[category] || { 
+      title: `${category}`, 
+      color: 'bg-gray-100 text-gray-800' 
+    };
+  };
+
+  const groupedCourses = getGroupedCourses();
 
   useEffect(() => {
     const loadCourses = async () => {
@@ -66,13 +88,14 @@ const CoursesPage = () => {
             </div>
           ) : (
             <div className="space-y-16">
-              {categories.map(category => {
-                const categoryCourses = getCoursesByCategory(category.id);
+              {Object.keys(groupedCourses).map(category => {
+                const categoryInfo = getCategoryDisplayInfo(category);
+                const categoryCourses = groupedCourses[category];
                 return (
-                  <div key={category.id} className="glass-panel rounded-2xl p-8">
+                  <div key={category} className="glass-panel rounded-2xl p-8">
                     <div className="flex items-center justify-between mb-6">
-                      <h2 className="text-2xl font-display font-bold">{category.title}</h2>
-                      <span className={`px-3 py-1 rounded-full text-sm font-medium ${category.color}`}>
+                      <h2 className="text-2xl font-display font-bold">{categoryInfo.title}</h2>
+                      <span className={`px-3 py-1 rounded-full text-sm font-medium ${categoryInfo.color}`}>
                         {categoryCourses.length} {categoryCourses.length === 1 ? 'Course' : 'Courses'}
                       </span>
                     </div>
@@ -86,19 +109,34 @@ const CoursesPage = () => {
                               whileTap={{ scale: 0.98 }}
                               transition={{ type: "spring", stiffness: 300 }}
                               onClick={() => setSelected(course)}
-                              className="glass-panel rounded-2xl p-6 cursor-pointer group h-full"
+                              className="glass-panel rounded-2xl cursor-pointer group h-full overflow-hidden"
                             >
-                              <div className="w-12 h-12 rounded-xl gradient-primary-bg flex items-center justify-center mb-4 group-hover:scale-110 group-hover:rotate-3 transition-transform">
-                                <BookOpen size={22} className="text-primary-foreground" />
+                              {/* Course Image */}
+                              <div className="w-full h-40 bg-gray-100 relative overflow-hidden">
+                                {course.image ? (
+                                  <img 
+                                    src={course.image} 
+                                    alt={course.name}
+                                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                                  />
+                                ) : (
+                                  <div className="w-full h-full gradient-primary-bg flex items-center justify-center">
+                                    <BookOpen size={32} className="text-primary-foreground" />
+                                  </div>
+                                )}
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                               </div>
-                              <h3 className="font-display font-bold text-lg mb-2 group-hover:text-primary transition-colors">{course.name}</h3>
-                              <p className="text-sm text-foreground mb-4">{course.description}</p>
-                              <div className="flex items-center gap-4 text-xs text-foreground">
-                                <span className="flex items-center gap-1"><Clock size={12} />{course.duration}</span>
-                                <span className="flex items-center gap-1"><Users size={12} />{course.seats} Seats</span>
-                                <span className={`px-2 py-1 rounded-full text-xs font-medium ${category.color}`}>
-                                  {course.category}
-                                </span>
+                              
+                              <div className="p-6">
+                                <h3 className="font-display font-bold text-lg mb-2 group-hover:text-primary transition-colors">{course.name}</h3>
+                                <p className="text-sm text-foreground mb-4 line-clamp-2">{course.description}</p>
+                                <div className="flex items-center gap-4 text-xs text-foreground">
+                                  <span className="flex items-center gap-1"><Clock size={12} />{course.duration}</span>
+                                  <span className="flex items-center gap-1"><Users size={12} />{course.seats} Seats</span>
+                                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${categoryInfo.color}`}>
+                                    {course.category}
+                                  </span>
+                                </div>
                               </div>
                             </motion.div>
                           </ScrollReveal>
@@ -107,7 +145,7 @@ const CoursesPage = () => {
                     ) : (
                       <div className="text-center py-8">
                         <p className="text-muted-foreground">No courses available in this category</p>
-                        <p className="text-sm text-muted-foreground mt-1">Check back later for new {category.title.split(' - ')[0]} courses.</p>
+                        <p className="text-sm text-muted-foreground mt-1">Check back later for new {category} courses.</p>
                       </div>
                     )}
                   </div>

@@ -4,7 +4,6 @@ import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { Users, BookOpen, Building2, MessageSquare, TrendingUp, GraduationCap } from 'lucide-react';
 import { AdminLayout } from '@/components/AdminLayout';
-import { courses, facilities, testimonials } from '@/data/mockData';
 import { useRouter } from 'next/navigation';
 
 const AdminDashboard = () => {
@@ -13,6 +12,7 @@ const AdminDashboard = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [enquiries, setEnquiries] = useState<any[]>([]);
   const [stats, setStats] = useState({ courses: 0, facilities: 0, enquiries: 0, testimonials: 0 });
+  const [courseCount, setCourseCount] = useState(0);
 
   useEffect(() => {
     // Only check localStorage on client side
@@ -49,28 +49,53 @@ const AdminDashboard = () => {
       }
     };
 
-    // Fetch stats from API
+    // Fetch course count from dedicated API
+    const fetchCourseCount = async () => {
+      try {
+        console.log('DEBUG: Fetching course count from /api/courses/count');
+        const response = await fetch('/api/courses/count');
+        console.log('DEBUG: Course count response status:', response.status);
+        if (response.ok) {
+          const data = await response.json();
+          console.log('DEBUG: Course count received:', data.count);
+          setCourseCount(data.count);
+        } else {
+          console.log('DEBUG: Failed to fetch course count, using fallback value');
+          setCourseCount(0);
+        }
+      } catch (error) {
+        console.error('Failed to fetch course count:', error);
+        setCourseCount(0);
+      }
+    };
+
+    // Fetch stats from API (excluding courses since we use dedicated endpoint)
     const fetchStats = async () => {
       try {
-        const response = await fetch('/api/dashboard/stats');
+        console.log('DEBUG: Fetching user-specific stats from /api/dashboard/user-stats');
+        const response = await fetch('/api/dashboard/user-stats');
+        console.log('DEBUG: Response status:', response.status);
         if (response.ok) {
           const statsData = await response.json();
+          console.log('DEBUG: Stats data received:', statsData);
           setStats(statsData);
         } else {
+          console.log('DEBUG: Failed to fetch stats, using fallback values');
           setStats({ courses: 0, facilities: 0, enquiries: 0, testimonials: 0 });
         }
       } catch (error) {
-        console.error('Failed to fetch stats:', error);
+        console.error('Failed to fetch user-specific stats:', error);
         setStats({ courses: 0, facilities: 0, enquiries: 0, testimonials: 0 });
       }
     };
     
     loadEnquiries();
+    fetchCourseCount();
     fetchStats();
   }, []);
 
   const dashCards = [
-    { label: 'Courses', value: stats.courses.toString(), icon: BookOpen, change: '' },
+    { label: 'Courses', value: courseCount.toString(), icon: BookOpen, change: '' },
     { label: 'Facilities', value: stats.facilities.toString(), icon: Building2, change: '' },
     { label: 'Testimonials', value: stats.testimonials.toString(), icon: GraduationCap, change: '' },
     { label: 'Enquiries', value: stats.enquiries.toString(), icon: MessageSquare, change: '' },

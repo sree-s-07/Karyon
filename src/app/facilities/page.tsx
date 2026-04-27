@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FlaskConical, BookOpen, GraduationCap, Monitor, Presentation, Users, X } from 'lucide-react';
+import { FlaskConical, BookOpen, GraduationCap, Monitor, Presentation, Users, X, ZoomIn } from 'lucide-react';
 import PageLayout from '@/components/PageLayout';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { SectionHeading } from '@/components/SectionHeading';
@@ -17,6 +17,7 @@ const FacilitiesPage = () => {
   const [facilitiesData, setFacilitiesData] = useState<any[]>([]);
   const [selectedFacility, setSelectedFacility] = useState<any | null>(null);
   const [modal, setModal] = useState(false);
+  const [lightboxFacility, setLightboxFacility] = useState<any | null>(null);
 
   useEffect(() => {
     // Load facilities from MongoDB
@@ -56,11 +57,22 @@ const FacilitiesPage = () => {
                   >
                   <div className="h-48 rounded-2xl overflow-hidden flex items-center justify-center relative">
                     {f.image ? (
-                      <img 
-                        src={f.image} 
-                        alt={f.name}
-                        className="w-full h-full object-cover"
-                      />
+                      <div 
+                        className="relative w-full h-full cursor-pointer group"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setLightboxFacility(f);
+                        }}
+                      >
+                        <img 
+                          src={f.image} 
+                          alt={f.name}
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/20 transition-colors flex items-center justify-center">
+                          <ZoomIn className="text-primary-foreground opacity-0 group-hover:opacity-100 transition-opacity" size={24} />
+                        </div>
+                      </div>
                     ) : (
                       <div className="w-full h-full gradient-primary-bg flex items-center justify-center relative overflow-hidden">
                         <motion.div
@@ -83,6 +95,69 @@ const FacilitiesPage = () => {
         </div>
       </div>
     </section>
+    
+    {/* Image Lightbox with Details */}
+    <AnimatePresence>
+      {lightboxFacility && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm"
+          onClick={() => setLightboxFacility(null)}
+        >
+          {/* X button on the overlay background */}
+          <button 
+            onClick={() => setLightboxFacility(null)} 
+            className="absolute top-4 right-4 p-2 rounded-full bg-white/20 text-white hover:bg-white/30 transition-all duration-200 z-50 backdrop-blur-sm"
+            title="Close"
+          >
+            <X size={24} />
+          </button>
+          
+          <motion.div
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.8, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 400, damping: 25, duration: 0.3 }}
+            className="relative max-w-4xl w-full max-h-[90vh] flex flex-col lg:flex-row gap-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Image Section */}
+            <div className="flex-1 flex items-center justify-center">
+              {lightboxFacility.image ? (
+                <img 
+                  src={lightboxFacility.image} 
+                  alt={lightboxFacility.name} 
+                  className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
+                />
+              ) : (
+                <div className="w-full max-w-md h-96 gradient-primary-bg rounded-2xl flex items-center justify-center shadow-2xl">
+                  {(() => {
+                    const Icon = iconMap[lightboxFacility.icon] || GraduationCap;
+                    return <Icon size={80} className="text-primary-foreground" />;
+                  })()}
+                </div>
+              )}
+            </div>
+            
+            {/* Details Section */}
+            <div className="lg:w-96 flex flex-col justify-center text-white p-6">
+              <h2 className="text-3xl font-display font-bold mb-4">{lightboxFacility.name}</h2>
+              <p className="text-lg text-white/90 mb-6 leading-relaxed">{lightboxFacility.description}</p>
+              
+              <div className="space-y-3 border-t border-white/20 pt-4">
+                <div>
+                  <h4 className="text-sm font-medium text-white/60 mb-1">Added Date</h4>
+                  <p className="font-semibold text-white/90">{lightboxFacility.addedDate}</p>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
     
     {/* Facility Details Modal */}
     <AnimatePresence>

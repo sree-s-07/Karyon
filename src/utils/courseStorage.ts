@@ -9,7 +9,7 @@ interface Course {
   addedDate?: string;
   createdAt?: string;
   updatedAt?: string;
-  category: 'BSC' | 'BCOM' | 'BMLT' | 'DMLT' | 'UPCOMING';
+  category: string;
 }
 
 class CourseStorage {

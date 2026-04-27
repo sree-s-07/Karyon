@@ -5,28 +5,81 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Edit, Trash2, X } from 'lucide-react';
 import { AdminLayout } from '@/components/AdminLayout';
 import { courseStorage } from '@/utils/courseStorage';
+import { sectionStorage } from '@/utils/sectionStorage';
 import { toast } from 'sonner';
 
 const AdminCourses = () => {
   const [items, setItems] = useState<any[]>([]);
-  const [modal, setModal] = useState<{ open: boolean; editing: any | null }>({ open: false, editing: null });
-  const [form, setForm] = useState({ name: '', duration: '', seats: '', description: '', category: 'BSC' as 'BSC' | 'BCOM' | 'BMLT' | 'DMLT' | 'UPCOMING' });
+  const [modal, setModal] = useState<{ open: boolean; editing: any | null; category?: string }>({ open: false, editing: null });
+  const [form, setForm] = useState({ name: '', duration: '', seats: '', description: '', category: 'BSC' as string, image: null as File | null, imagePreview: '' as string });
   const [loading, setLoading] = useState(true);
+  const [newSectionName, setNewSectionName] = useState('');
+  const [categories, setCategories] = useState<any[]>([]);
 
   useEffect(() => {
     const loadCourses = async () => {
       try {
+        console.log('DEBUG: Loading courses from API...');
         const coursesData = await courseStorage.getCourses();
+        console.log('DEBUG: Courses loaded:', coursesData.length, 'items');
         setItems(coursesData);
       } catch (error) {
         console.error('Error loading courses:', error);
+        setItems([]); // Set empty array on error
       } finally {
         setLoading(false);
       }
     };
-    
+
+    const loadSections = async () => {
+      try {
+        console.log('DEBUG: Loading sections from API...');
+        const sectionsData = await sectionStorage.getSections();
+        console.log('DEBUG: Sections loaded:', sectionsData.length, 'sections');
+        setCategories(sectionsData);
+      } catch (error) {
+        console.error('Error loading sections:', error);
+      }
+    };
+
     loadCourses();
-  }, []);
+    loadSections();
+  }, []); // Keep empty to avoid infinite loops, but data will load on every mount
+
+  // Refetch courses function
+  const refetchCourses = async () => {
+    try {
+      console.log('DEBUG: Refetching courses...');
+      const coursesData = await courseStorage.getCourses();
+      console.log('DEBUG: Refetched courses:', coursesData.length, 'items');
+      setItems(coursesData);
+    } catch (error) {
+      console.error('Error refetching courses:', error);
+    }
+  };
+
+  // Add window focus and visibility listeners to refresh data when user returns to page
+  useEffect(() => {
+    const handleFocus = () => {
+      console.log('DEBUG: Window focused, refetching courses...');
+      refetchCourses();
+    };
+
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        console.log('DEBUG: Page became visible, refetching courses...');
+        refetchCourses();
+      }
+    };
+
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [refetchCourses]);
 
   const openEdit = (c: any) => {
     setForm({ 
@@ -34,55 +87,100 @@ const AdminCourses = () => {
       duration: c.duration, 
       seats: c.seats ? c.seats.toString() : '', 
       description: c.description || '',
-      category: c.category || 'BSC'
+      category: c.category || 'BSC',
+      image: null,
+      imagePreview: c.image || ''
     });
     setModal({ open: true, editing: c });
   };
 
-  const openNew = (category: 'BSC' | 'BCOM' | 'BMLT' | 'DMLT' | 'UPCOMING') => {
-    setForm({ name: '', duration: '', seats: '', description: '', category });
-    setModal({ open: true, editing: null });
+  const openNew = (category: string) => {
+    setForm({ name: '', duration: '', seats: '', description: '', category, image: null, imagePreview: '' });
+    setModal({ open: true, editing: null, category });
+  };
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const result = reader.result as string;
+          setForm(prev => ({ ...prev, image: null, imagePreview: result }));
+        };
+        reader.readAsDataURL(file);
+      } else {
+        toast.error('Please select a valid image file');
+      }
+    }
+  };
+
+  const clearImage = () => {
+    setForm(prev => ({ ...prev, image: null, imagePreview: '' }));
   };
 
   const save = async () => {
     try {
-      console.log('DEBUG: Form data before save:', form);
-      console.log('DEBUG: Category being sent:', form.category);
+      if (!form.name || !form.description || !form.duration || !form.category) {
+        toast.error('Please fill in all required fields');
+        return;
+      }
+
+      const courseData: any = {
+        name: form.name,
+        description: form.description,
+        duration: form.duration,
+        seats: parseInt(form.seats) || 0,
+        category: form.category,
+        image: form.imagePreview || null
+      };
       
       if (modal.editing) {
-        console.log('DEBUG: Updating course with category:', form.category);
-        await courseStorage.updateCourse(modal.editing._id, { 
-          ...form, 
-          seats: parseInt(form.seats) || 0 
+        // Update existing course
+        courseData.id = modal.editing._id;
+        const response = await fetch('/api/courses', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(courseData),
         });
-        const coursesData = await courseStorage.getCourses();
-        setItems(coursesData);
-        toast.success('Course updated');
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+          await refetchCourses();
+          toast.success('Course updated');
+        } else {
+          throw new Error(result.message || result.error || 'Failed to update course');
+        }
       } else {
-        console.log('DEBUG: Adding new course with category:', form.category);
-        const courseData = { 
-          ...form, 
-          seats: parseInt(form.seats) || 0,
-          icon: 'BookOpen' 
-        };
-        console.log('DEBUG: Course data being sent to API:', courseData);
-        await courseStorage.addCourse(courseData);
-        const coursesData = await courseStorage.getCourses();
-        setItems(coursesData);
-        toast.success('Course added');
+        // Add new course
+        const response = await fetch('/api/courses', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(courseData),
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+          await refetchCourses();
+          toast.success('Course added successfully');
+        } else {
+          throw new Error(result.message || result.error || 'Failed to add course');
+        }
       }
       setModal({ open: false, editing: null });
     } catch (error) {
       console.error('Error saving course:', error);
-      toast.error('Failed to save course');
+      const errorMessage = error instanceof Error ? error.message : 'Failed to save course';
+      toast.error(errorMessage);
     }
   };
 
   const remove = async (id: string) => {
     try {
       await courseStorage.deleteCourse(id);
-      const coursesData = await courseStorage.getCourses();
-      setItems(coursesData);
+      await refetchCourses();
       toast.success('Course deleted');
     } catch (error) {
       console.error('Error deleting course:', error);
@@ -90,48 +188,131 @@ const AdminCourses = () => {
     }
   };
 
-  // Helper function to get courses by category
-  const getCoursesByCategory = (category: string) => {
-    return items.filter(course => course.category === category);
+  const createNewSection = async () => {
+    if (!newSectionName.trim()) {
+      toast.error('Please enter a section name');
+      return;
+    }
+
+    const sectionId = newSectionName.toUpperCase().replace(/\s+/g, '_');
+    const sectionTitle = newSectionName.toUpperCase().trim();
+    
+    const colors = ['bg-red-100 text-red-800', 'bg-indigo-100 text-indigo-800', 'bg-pink-100 text-pink-800', 'bg-teal-100 text-teal-800', 'bg-yellow-100 text-yellow-800'];
+    const randomColor = colors[Math.floor(Math.random() * colors.length)];
+
+    const newSection = {
+      name: sectionId,
+      title: sectionTitle,
+      color: randomColor
+    };
+
+    try {
+      await sectionStorage.addSection(newSection);
+      
+      // Refetch sections to get updated data
+      const sectionsData = await sectionStorage.getSections();
+      setCategories(sectionsData);
+      
+      setNewSectionName('');
+      toast.success(`Section "${sectionTitle}" created successfully`);
+    } catch (error) {
+      console.error('Error creating section:', error);
+      // Show specific error message from API
+      const errorMessage = error instanceof Error ? error.message : 'Failed to create section';
+      toast.error(errorMessage);
+    }
   };
 
-  const categories = [
-    { id: 'BSC', title: 'BSC - Bachelor of Science', color: 'bg-blue-100 text-blue-800' },
-    { id: 'BCOM', title: 'BCOM - Bachelor of Commerce', color: 'bg-green-100 text-green-800' },
-    { id: 'BMLT', title: 'BMLT - Bachelor of Medical Laboratory Technology', color: 'bg-purple-100 text-purple-800' },
-    { id: 'DMLT', title: 'DMLT - Diploma in Medical Laboratory Technology', color: 'bg-orange-100 text-orange-800' },
-    { id: 'UPCOMING', title: 'UPCOMING COURSES', color: 'bg-gray-100 text-gray-800' }
-  ];
+  const deleteSection = async (sectionId: string, sectionTitle: string) => {
+    if (!confirm(`Are you sure you want to delete the section "${sectionTitle}"? This will also delete all courses in this section.`)) {
+      return;
+    }
+
+    try {
+      await sectionStorage.deleteSection(sectionId);
+      
+      // Refetch sections to get updated data
+      const sectionsData = await sectionStorage.getSections();
+      setCategories(sectionsData);
+      
+      // Also refetch courses to remove courses from deleted section
+      await refetchCourses();
+      
+      toast.success(`Section "${sectionTitle}" deleted successfully`);
+    } catch (error) {
+      console.error('Error deleting section:', error);
+      toast.error('Failed to delete section');
+    }
+  };
+
+  // Helper function to get courses by category
+  const getCoursesByCategory = (category: string) => {
+    console.log('DEBUG: Filtering courses for category:', category);
+    console.log('DEBUG: Available courses:', items.map(c => ({ name: c.name, category: c.category })));
+    const filtered = items.filter(course => course.category === category);
+    console.log('DEBUG: Filtered courses:', filtered.length, 'for category:', category);
+    return filtered;
+  };
 
   return (
     <AdminLayout>
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-display font-bold gradient-text">Manage Courses</h1>
-        <div className="flex gap-2">
-          {categories.map(cat => (
-            <motion.button 
-              key={cat.id}
-              whileHover={{ scale: 1.05 }} 
-              whileTap={{ scale: 0.95 }} 
-              onClick={() => openNew(cat.id as any)} 
-              className="gradient-primary-bg text-primary-foreground px-3 py-2 rounded-xl text-xs font-semibold"
-            >
-              <Plus size={14} /> {cat.title.split(' - ')[0]}
-            </motion.button>
-          ))}
+        
+        {/* Section Creation */}
+        <div className="flex items-center gap-2">
+          <input
+            type="text"
+            placeholder="Enter section name (e.g., BCA, MBA)"
+            value={newSectionName}
+            onChange={(e) => setNewSectionName(e.target.value)}
+            onKeyPress={(e) => e.key === 'Enter' && createNewSection()}
+            className="px-3 py-2 rounded-lg border border-border bg-background text-foreground placeholder-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary outline-none transition-colors text-sm"
+          />
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={createNewSection}
+            className="gradient-primary-bg text-primary-foreground px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2"
+          >
+            <Plus size={16} />
+            Create Section
+          </motion.button>
         </div>
       </div>
 
       <div className="space-y-8">
         {categories.map(category => {
-          const categoryCourses = getCoursesByCategory(category.id);
+          const categoryCourses = getCoursesByCategory(category.name);
           return (
             <div key={category.id} className="glass-panel rounded-2xl p-6">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-xl font-display font-bold">{category.title}</h2>
-                <span className={`px-3 py-1 rounded-full text-sm font-medium ${category.color}`}>
-                  {categoryCourses.length} {categoryCourses.length === 1 ? 'Course' : 'Courses'}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className={`px-3 py-1 rounded-full text-sm font-medium ${category.color}`}>
+                    {categoryCourses.length} {categoryCourses.length === 1 ? 'Course' : 'Courses'}
+                  </span>
+                  {/* Add Course Button */}
+                  <motion.button
+                    whileHover={{ scale: 1.1 }}
+                    whileTap={{ scale: 0.9 }}
+                    onClick={() => openNew(category.name)}
+                    className="p-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-lg"
+                    title={`Add course to ${category.title}`}
+                  >
+                    <Plus size={16} />
+                  </motion.button>
+                  {/* Delete Section Button */}
+                  <motion.button
+                    whileHover={{ scale: 1.1 }}
+                    whileTap={{ scale: 0.9 }}
+                    onClick={() => deleteSection(category._id || category.id, category.title)}
+                    className="p-2 rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors shadow-lg"
+                    title={`Delete section ${category.title}`}
+                  >
+                    <Trash2 size={16} />
+                  </motion.button>
+                </div>
               </div>
 
               {loading ? (
@@ -198,7 +379,7 @@ const AdminCourses = () => {
               ) : (
                 <div className="text-center py-8">
                   <p className="text-muted-foreground">No courses available in this category</p>
-                  <p className="text-sm text-muted-foreground mt-1">Click "Add" button above to create a {category.title.split(' - ')[0]} course.</p>
+                  <p className="text-sm text-muted-foreground mt-1">Click the "+" button above to create a {category.title.split(' - ')[0]} course.</p>
                 </div>
               )}
             </div>
@@ -230,23 +411,46 @@ const AdminCourses = () => {
                 </button>
               </div>
               <div className="space-y-4">
+                {/* Image Upload Section */}
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium text-gray-700">Course Cover Image</label>
+                  
+                  {/* Image Preview */}
+                  {form.imagePreview && (
+                    <div className="relative w-full h-32 bg-gray-100 rounded-lg overflow-hidden">
+                      <img 
+                        src={form.imagePreview} 
+                        alt="Course preview" 
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={clearImage}
+                        className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition-colors"
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
+                  )}
+                  
+                  {/* File Input */}
+                  <div className="relative">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageChange}
+                      className="w-full px-4 py-3 rounded-xl bg-white border border-gray-300 text-gray-900 placeholder-gray-400 focus:border-primary focus:ring-2 focus:ring-primary outline-none transition-colors file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-primary-foreground hover:file:bg-primary/90"
+                    />
+                  </div>
+                  <p className="text-xs text-gray-500">Supported formats: JPG, PNG, JPEG, WebP (Max 2MB)</p>
+                </div>
+
                 <input 
                   placeholder="Course Name" 
                   value={form.name} 
                   onChange={e => setForm(prev => ({ ...prev, name: e.target.value }))} 
                   className="w-full px-4 py-3 rounded-xl bg-white border border-gray-300 text-gray-900 placeholder-gray-400 focus:border-primary focus:ring-2 focus:ring-primary outline-none transition-colors" 
                 />
-                <select 
-                  value={form.category} 
-                  onChange={e => setForm(prev => ({ ...prev, category: e.target.value as 'BSC' | 'BCOM' | 'BMLT' | 'DMLT' | 'UPCOMING' }))} 
-                  className="w-full px-4 py-3 rounded-xl bg-white border border-gray-300 text-gray-900 placeholder-gray-400 focus:border-primary focus:ring-2 focus:ring-primary outline-none transition-colors"
-                >
-                  <option value="BSC">BSC - Bachelor of Science</option>
-                  <option value="BCOM">BCOM - Bachelor of Commerce</option>
-                  <option value="BMLT">BMLT - Bachelor of Medical Laboratory Technology</option>
-                  <option value="DMLT">DMLT - Diploma in Medical Laboratory Technology</option>
-                  <option value="UPCOMING">UPCOMING COURSES</option>
-                </select>
                 <input 
                   placeholder="Duration" 
                   value={form.duration} 
