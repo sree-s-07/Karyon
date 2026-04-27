@@ -11,7 +11,7 @@ import { toast } from 'sonner';
 const AdminCourses = () => {
   const [items, setItems] = useState<any[]>([]);
   const [modal, setModal] = useState<{ open: boolean; editing: any | null; category?: string }>({ open: false, editing: null });
-  const [form, setForm] = useState({ name: '', duration: '', seats: '', description: '', category: 'BSC' as string });
+  const [form, setForm] = useState({ name: '', duration: '', seats: '', description: '', category: 'BSC' as string, image: null as File | null, imagePreview: '' as string });
   const [loading, setLoading] = useState(true);
   const [newSectionName, setNewSectionName] = useState('');
   const [categories, setCategories] = useState<any[]>([]);
@@ -87,54 +87,93 @@ const AdminCourses = () => {
       duration: c.duration, 
       seats: c.seats ? c.seats.toString() : '', 
       description: c.description || '',
-      category: c.category || 'BSC'
+      category: c.category || 'BSC',
+      image: null,
+      imagePreview: c.image || ''
     });
     setModal({ open: true, editing: c });
   };
 
   const openNew = (category: string) => {
-    setForm({ name: '', duration: '', seats: '', description: '', category });
+    setForm({ name: '', duration: '', seats: '', description: '', category, image: null, imagePreview: '' });
     setModal({ open: true, editing: null, category });
+  };
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const result = reader.result as string;
+          setForm(prev => ({ ...prev, image: null, imagePreview: result }));
+        };
+        reader.readAsDataURL(file);
+      } else {
+        toast.error('Please select a valid image file');
+      }
+    }
+  };
+
+  const clearImage = () => {
+    setForm(prev => ({ ...prev, image: null, imagePreview: '' }));
   };
 
   const save = async () => {
     try {
-      console.log('DEBUG: Form data before save:', form);
-      console.log('DEBUG: Category being sent:', form.category);
+      if (!form.name || !form.description || !form.duration || !form.category) {
+        toast.error('Please fill in all required fields');
+        return;
+      }
+
+      const courseData: any = {
+        name: form.name,
+        description: form.description,
+        duration: form.duration,
+        seats: parseInt(form.seats) || 0,
+        category: form.category,
+        image: form.imagePreview || null
+      };
       
       if (modal.editing) {
-        console.log('DEBUG: Updating course with category:', form.category);
-        await courseStorage.updateCourse(modal.editing._id, { 
-          ...form, 
-          seats: parseInt(form.seats) || 0 
+        // Update existing course
+        courseData.id = modal.editing._id;
+        const response = await fetch('/api/courses', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(courseData),
         });
-        await refetchCourses();
-        toast.success('Course updated');
-      } else {
-        console.log('DEBUG: Adding new course with category:', form.category);
-        const courseData = { 
-          ...form, 
-          seats: parseInt(form.seats) || 0,
-          icon: 'BookOpen' 
-        };
-        console.log('DEBUG: Course data being sent to API:', courseData);
         
-        try {
-          await courseStorage.addCourse(courseData);
-          console.log('DEBUG: Course saved successfully, refetching data...');
-          
-          // Use refetch function to ensure data persistence
+        const result = await response.json();
+        
+        if (response.ok) {
+          await refetchCourses();
+          toast.success('Course updated');
+        } else {
+          throw new Error(result.message || result.error || 'Failed to update course');
+        }
+      } else {
+        // Add new course
+        const response = await fetch('/api/courses', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(courseData),
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
           await refetchCourses();
           toast.success('Course added successfully');
-        } catch (saveError) {
-          console.error('DEBUG: Error in save operation:', saveError);
-          throw saveError; // Re-throw to be caught by outer catch
+        } else {
+          throw new Error(result.message || result.error || 'Failed to add course');
         }
       }
       setModal({ open: false, editing: null });
     } catch (error) {
       console.error('Error saving course:', error);
-      toast.error('Failed to save course');
+      const errorMessage = error instanceof Error ? error.message : 'Failed to save course';
+      toast.error(errorMessage);
     }
   };
 
@@ -372,6 +411,40 @@ const AdminCourses = () => {
                 </button>
               </div>
               <div className="space-y-4">
+                {/* Image Upload Section */}
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium text-gray-700">Course Cover Image</label>
+                  
+                  {/* Image Preview */}
+                  {form.imagePreview && (
+                    <div className="relative w-full h-32 bg-gray-100 rounded-lg overflow-hidden">
+                      <img 
+                        src={form.imagePreview} 
+                        alt="Course preview" 
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={clearImage}
+                        className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition-colors"
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
+                  )}
+                  
+                  {/* File Input */}
+                  <div className="relative">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageChange}
+                      className="w-full px-4 py-3 rounded-xl bg-white border border-gray-300 text-gray-900 placeholder-gray-400 focus:border-primary focus:ring-2 focus:ring-primary outline-none transition-colors file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-primary-foreground hover:file:bg-primary/90"
+                    />
+                  </div>
+                  <p className="text-xs text-gray-500">Supported formats: JPG, PNG, JPEG, WebP (Max 2MB)</p>
+                </div>
+
                 <input 
                   placeholder="Course Name" 
                   value={form.name} 

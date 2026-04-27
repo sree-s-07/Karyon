@@ -380,7 +380,27 @@ const HomePage = () => {
       {/* Featured Courses */}
       <section className="py-20">
         <div className="container mx-auto px-4">
-          <SectionHeading title="Our Courses" subtitle="Explore our comprehensive range of paramedical programs" />
+          <div className="text-center mb-12">
+          <motion.h2 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="text-3xl md:text-4xl font-display font-bold gradient-text mb-3"
+          >
+            Our Courses
+          </motion.h2>
+          <motion.p 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="text-white max-w-2xl mx-auto"
+          >
+            Explore our comprehensive range of paramedical programs
+          </motion.p>
+          <div className="w-20 h-1 gradient-primary-bg rounded-full mx-auto mt-4" />
+        </div>
           <div className="grid md:grid-cols-2 gap-6">
             {organizeCourses(coursesData).map((category, i) => (
               <ScrollReveal key={category.id} delay={i * 0.1}>
@@ -430,7 +450,27 @@ const HomePage = () => {
       {/* Facilities Preview */}
       <section className="py-20 mesh-bg">
         <div className="container mx-auto px-4">
-          <SectionHeading title="Our Facilities" subtitle="State-of-the-art infrastructure for quality education" />
+          <div className="text-center mb-12">
+          <motion.h2 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="text-3xl md:text-4xl font-display font-bold gradient-text mb-3"
+          >
+            Our Facilities
+          </motion.h2>
+          <motion.p 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="text-white max-w-2xl mx-auto"
+          >
+            State-of-the-art infrastructure for quality education
+          </motion.p>
+          <div className="w-20 h-1 gradient-primary-bg rounded-full mx-auto mt-4" />
+        </div>
           <div className="grid md:grid-cols-3 gap-6">
             {facilitiesData.slice(0, 3).map((f, i) => (
               <ScrollReveal key={f.id} delay={i * 0.15} direction="scale">
@@ -469,7 +509,27 @@ const HomePage = () => {
       {/* Testimonials */}
       <section className="py-20 overflow-hidden">
         <div className="container mx-auto px-4">
-          <SectionHeading title="Student Testimonials" subtitle="Hear from our successful graduates" />
+          <div className="text-center mb-12">
+          <motion.h2 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="text-3xl md:text-4xl font-display font-bold gradient-text mb-3"
+          >
+            Student Testimonials
+          </motion.h2>
+          <motion.p 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="text-white max-w-2xl mx-auto"
+          >
+            Hear from our successful graduates
+          </motion.p>
+          <div className="w-20 h-1 gradient-primary-bg rounded-full mx-auto mt-4" />
+        </div>
           
           {/* Testimonials Carousel */}
           <div className="relative">

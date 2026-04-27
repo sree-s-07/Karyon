@@ -109,19 +109,34 @@ const CoursesPage = () => {
                               whileTap={{ scale: 0.98 }}
                               transition={{ type: "spring", stiffness: 300 }}
                               onClick={() => setSelected(course)}
-                              className="glass-panel rounded-2xl p-6 cursor-pointer group h-full"
+                              className="glass-panel rounded-2xl cursor-pointer group h-full overflow-hidden"
                             >
-                              <div className="w-12 h-12 rounded-xl gradient-primary-bg flex items-center justify-center mb-4 group-hover:scale-110 group-hover:rotate-3 transition-transform">
-                                <BookOpen size={22} className="text-primary-foreground" />
+                              {/* Course Image */}
+                              <div className="w-full h-40 bg-gray-100 relative overflow-hidden">
+                                {course.image ? (
+                                  <img 
+                                    src={course.image} 
+                                    alt={course.name}
+                                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                                  />
+                                ) : (
+                                  <div className="w-full h-full gradient-primary-bg flex items-center justify-center">
+                                    <BookOpen size={32} className="text-primary-foreground" />
+                                  </div>
+                                )}
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                               </div>
-                              <h3 className="font-display font-bold text-lg mb-2 group-hover:text-primary transition-colors">{course.name}</h3>
-                              <p className="text-sm text-foreground mb-4">{course.description}</p>
-                              <div className="flex items-center gap-4 text-xs text-foreground">
-                                <span className="flex items-center gap-1"><Clock size={12} />{course.duration}</span>
-                                <span className="flex items-center gap-1"><Users size={12} />{course.seats} Seats</span>
-                                <span className={`px-2 py-1 rounded-full text-xs font-medium ${categoryInfo.color}`}>
-                                  {course.category}
-                                </span>
+                              
+                              <div className="p-6">
+                                <h3 className="font-display font-bold text-lg mb-2 group-hover:text-primary transition-colors">{course.name}</h3>
+                                <p className="text-sm text-foreground mb-4 line-clamp-2">{course.description}</p>
+                                <div className="flex items-center gap-4 text-xs text-foreground">
+                                  <span className="flex items-center gap-1"><Clock size={12} />{course.duration}</span>
+                                  <span className="flex items-center gap-1"><Users size={12} />{course.seats} Seats</span>
+                                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${categoryInfo.color}`}>
+                                    {course.category}
+                                  </span>
+                                </div>
                               </div>
                             </motion.div>
                           </ScrollReveal>

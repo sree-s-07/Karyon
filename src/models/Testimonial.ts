@@ -37,8 +37,8 @@ const TestimonialSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['Active', 'Inactive'],
-    default: 'Active'
+    enum: ['pending', 'approved'],
+    default: 'pending'
   }
 }, {
   timestamps: true

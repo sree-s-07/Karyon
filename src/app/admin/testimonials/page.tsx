@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Edit, Trash2, X, Star } from 'lucide-react';
+import { Edit, Trash2, X, Star, Check } from 'lucide-react';
 import { AdminLayout } from '@/components/AdminLayout';
 import { testimonials as initial } from '@/data/mockData';
 import { toast } from 'sonner';
@@ -16,7 +16,7 @@ const AdminTestimonials = () => {
   useEffect(() => {
     const fetchTestimonials = async () => {
       try {
-        const response = await fetch('/api/testimonials');
+        const response = await fetch('/api/admin/testimonials');
         if (response.ok) {
           const testimonialsData = await response.json();
           setItems(testimonialsData);
@@ -81,6 +81,23 @@ const AdminTestimonials = () => {
     }
   };
 
+  const approve = async (id: string) => {
+    try {
+      const response = await fetch(`/api/testimonials/${id}/approve`, {
+        method: 'PATCH',
+      });
+      if (response.ok) {
+        setItems(prev => prev.map(i => i._id === id ? { ...i, status: 'approved' } : i));
+        toast.success('Testimonial approved');
+      } else {
+        toast.error('Failed to approve testimonial');
+      }
+    } catch (error) {
+      console.error('Error approving testimonial:', error);
+      toast.error('Failed to approve testimonial');
+    }
+  };
+
   const remove = async (id: string) => {
     try {
       const response = await fetch(`/api/testimonials?id=${id}`, {
@@ -100,11 +117,8 @@ const AdminTestimonials = () => {
 
   return (
     <AdminLayout>
-      <div className="flex items-center justify-between mb-6">
+      <div className="mb-6">
         <h1 className="text-2xl font-display font-bold gradient-text">Manage Testimonials</h1>
-        <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={() => { setForm({ name: '', course: '', year: '', text: '', image: '', rating: 5 }); setModal({ open: true, editing: null }); }} className="gradient-primary-bg text-primary-foreground px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2">
-          <Plus size={16} /> Add
-        </motion.button>
       </div>
 
       <div className="grid md:grid-cols-2 gap-4">
@@ -122,7 +136,7 @@ const AdminTestimonials = () => {
                 <div className="flex-1">
                   <p className="font-semibold text-sm">{t.name}</p>
                   <p className="text-xs text-muted-foreground">{t.course} · {t.year}</p>
-                  <div className="flex items-center gap-1 mt-1">
+                  <div className="flex items-center gap-2 mt-1">
                     {[1, 2, 3, 4, 5].map(star => (
                       <Star
                         key={star}
@@ -130,10 +144,26 @@ const AdminTestimonials = () => {
                         className={star <= (t.rating || 5) ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}
                       />
                     ))}
+                    <span className={`text-xs px-2 py-1 rounded-full font-medium ${
+                      t.status === 'approved' 
+                        ? 'bg-green-100 text-green-800' 
+                        : 'bg-yellow-100 text-yellow-800'
+                    }`}>
+                      {t.status === 'approved' ? 'Approved' : 'Pending'}
+                    </span>
                   </div>
                 </div>
               </div>
               <div className="flex gap-1">
+                {t.status === 'pending' && (
+                  <button 
+                    onClick={() => approve(t._id)} 
+                    className="p-2 rounded-lg hover:bg-green-100 text-green-600" 
+                    title="Approve"
+                  >
+                    <Check size={14} />
+                  </button>
+                )}
                 <button onClick={() => openEdit(t)} className="p-2 rounded-lg hover:bg-muted"><Edit size={14} /></button>
                 <button onClick={() => remove(t._id)} className="p-2 rounded-lg hover:bg-destructive/10 text-destructive"><Trash2 size={14} /></button>
               </div>
