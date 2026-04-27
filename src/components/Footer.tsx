@@ -53,7 +53,7 @@ export const Footer = () => {
   return (
     <footer className="bg-card border-t border-border">
       <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
             <h3 className="font-display font-bold text-lg gradient-text mb-3">Karyon College</h3>
             <p className="text-sm text-muted-foreground leading-relaxed">{content.description.slice(0, 120)}...</p>
@@ -66,15 +66,7 @@ export const Footer = () => {
               ))}
             </div>
           </div>
-          <div>
-            <h4 className="font-display font-semibold mb-3">Courses</h4>
-            <div className="space-y-2">
-              {['BSC', 'BCOM', 'BMLT', 'DMLT'].map(c => (
-                <Link key={c} href="/courses" className="block text-sm text-muted-foreground hover:text-primary transition-colors">{c}</Link>
-              ))}
-            </div>
-          </div>
-          <div>
+                    <div>
             <h4 className="font-display font-semibold mb-3">Contact</h4>
             <div className="space-y-3">
               {phoneNumbers.map((phone, index) => (

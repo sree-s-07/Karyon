@@ -52,8 +52,8 @@ const AdminDashboard = () => {
     // Fetch course count from dedicated API
     const fetchCourseCount = async () => {
       try {
-        console.log('DEBUG: Fetching course count from /api/courses/count');
-        const response = await fetch('/api/courses/count');
+        console.log('DEBUG: Fetching course count from /api/courses?action=count');
+        const response = await fetch('/api/courses?action=count');
         console.log('DEBUG: Course count response status:', response.status);
         if (response.ok) {
           const data = await response.json();

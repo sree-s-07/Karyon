@@ -402,15 +402,15 @@ const AdminCourses = () => {
               animate={{ scale: 1 }} 
               exit={{ scale: 0.8 }} 
               onClick={(e) => e.stopPropagation()} 
-              className="glass-panel rounded-3xl p-8 max-w-lg w-full"
+              className="glass-panel rounded-3xl p-8 max-w-lg w-full max-h-[90vh] flex flex-col"
             >
-              <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center justify-between mb-6 flex-shrink-0">
                 <h2 className="text-xl font-display font-bold">{modal.editing ? 'Edit Course' : 'Add Course'}</h2>
                 <button onClick={() => setModal({ open: false, editing: null })}>
                   <X size={20} />
                 </button>
               </div>
-              <div className="space-y-4">
+              <div className="space-y-4 overflow-y-auto flex-1">
                 {/* Image Upload Section */}
                 <div className="space-y-2">
                   <label className="block text-sm font-medium text-gray-700">Course Cover Image</label>

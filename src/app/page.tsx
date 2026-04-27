@@ -5,6 +5,7 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { ArrowRight, GraduationCap, BookOpen, Stethoscope, Award, ChevronDown, Quote, X, Mail, User, MessageSquare, Star } from 'lucide-react';
 import PageLayout from '@/components/PageLayout';
+import TestimonialModal from '@/components/TestimonialModal';
 import { AnimatedCounter } from '@/components/AnimatedCounter';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { SectionHeading } from '@/components/SectionHeading';
@@ -35,6 +36,8 @@ const HomePage = () => {
     established: 2020,
     description: ''
   });
+  const [testimonialModal, setTestimonialModal] = useState(false);
+  const [testimonialSuccess, setTestimonialSuccess] = useState(false);
   const heroRef = useRef(null);
 
   // Helper function to organize courses into dynamic categories
@@ -297,6 +300,11 @@ const HomePage = () => {
     setFormData(prev => ({ ...prev, [name]: value }));
   }, []);
 
+  const handleTestimonialSuccess = () => {
+    setTestimonialSuccess(true);
+    setTimeout(() => setTestimonialSuccess(false), 3000);
+  };
+
   // Don't render anything until mounted to prevent hydration mismatch
   if (!mounted) {
     return null;
@@ -535,9 +543,9 @@ const HomePage = () => {
           <div className="relative">
             <div className="overflow-hidden">
               <div className="flex gap-6 animate-scroll">
-                {/* First set of testimonials */}
+                {/* Testimonials */}
                 {testimonials.map((t, i) => (
-                  <div key={`first-${t._id}`} className="min-w-[400px] md:min-w-[500px] flex-shrink-0">
+                  <div key={t._id} className="min-w-[400px] md:min-w-[500px] flex-shrink-0">
                     <motion.div 
                       whileHover={{ scale: 1.02 }} 
                       className="glass-panel rounded-2xl p-6 relative h-full"
@@ -571,9 +579,9 @@ const HomePage = () => {
                     </motion.div>
                   </div>
                 ))}
-                {/* Duplicate set for seamless looping */}
-                {testimonials.map((t, i) => (
-                  <div key={`second-${t._id}`} className="min-w-[400px] md:min-w-[500px] flex-shrink-0">
+                {/* Duplicate set for seamless looping - only show if there are multiple testimonials */}
+                {testimonials.length > 1 && testimonials.map((t, i) => (
+                  <div key={`duplicate-${t._id}`} className="min-w-[400px] md:min-w-[500px] flex-shrink-0">
                     <motion.div 
                       whileHover={{ scale: 1.02 }} 
                       className="glass-panel rounded-2xl p-6 relative h-full"
@@ -609,6 +617,21 @@ const HomePage = () => {
                 ))}
               </div>
             </div>
+          </div>
+          
+          {/* Feedback Button */}
+          <div className="text-center mt-8">
+            <motion.button
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              onClick={() => setTestimonialModal(true)}
+              className="inline-flex items-center gap-2 gradient-primary-bg text-primary-foreground px-6 py-3 rounded-xl font-semibold hover:scale-105 transition-transform shadow-lg"
+            >
+              <MessageSquare size={18} />
+              Submit Your Feedback
+            </motion.button>
           </div>
         </div>
       </section>
@@ -664,6 +687,13 @@ const HomePage = () => {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Testimonial Modal */}
+      <TestimonialModal 
+        isOpen={testimonialModal}
+        onClose={() => setTestimonialModal(false)}
+        onSuccess={handleTestimonialSuccess}
+      />
 
       {/* CTA */}
       <section className="py-20">
@@ -804,6 +834,20 @@ const HomePage = () => {
             className="fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg z-50"
           >
             query is submitted
+          </motion.div>
+        )}
+      </AnimatePresence>
+      
+      {/* Testimonial Success Notification */}
+      <AnimatePresence>
+        {testimonialSuccess && (
+          <motion.div
+            initial={{ opacity: 0, y: 50 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 50 }}
+            className="fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg z-50"
+          >
+            Thank you for your testimonial! It will be visible after approval.
           </motion.div>
         )}
       </AnimatePresence>

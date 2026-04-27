@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Sun, Moon, Phone } from 'lucide-react';
 import { useTheme } from '@/hooks/useTheme';
+import { QuickEnquiryPopup } from './QuickEnquiryPopup';
 import logo from '@/assets/logo.png';
 
 const navLinks = [
@@ -14,13 +15,13 @@ const navLinks = [
   { label: 'Courses', path: '/courses' },
   { label: 'Facilities', path: '/facilities' },
   { label: 'Gallery', path: '/gallery' },
-  { label: 'Testimonials', path: '/testimonials' },
   { label: 'Admissions', path: '/admissions' },
   { label: 'Contact', path: '/contact' },
 ];
 
 export const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [showEnquiryPopup, setShowEnquiryPopup] = useState(false);
   const pathname = usePathname();
   const { isDark, toggle } = useTheme();
 
@@ -60,14 +61,12 @@ export const Navbar = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="hidden sm:flex items-center gap-3 text-xs text-foreground">
-              <a href="tel:8989115868" className="flex items-center gap-1 hover:text-primary transition-colors">
-                <Phone size={14} /> 8989115868
-              </a>
-              <a href="tel:6262586862" className="flex items-center gap-1 hover:text-primary transition-colors">
-                <Phone size={14} /> 6262586862
-              </a>
-            </div>
+            <button 
+              onClick={() => setShowEnquiryPopup(true)}
+              className="hidden sm:flex items-center gap-2 gradient-primary-bg text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:scale-105 transition-transform"
+            >
+              Quick Enquiry
+            </button>
             <button onClick={toggle} className="p-2 rounded-lg hover:bg-muted transition-colors">
               {isDark ? <Sun size={18} /> : <Moon size={18} />}
             </button>
@@ -106,10 +105,30 @@ export const Navbar = () => {
                   </Link>
                 </motion.div>
               ))}
+              <motion.div
+                initial={{ x: -20, opacity: 0 }}
+                animate={{ x: 0, opacity: 1 }}
+                transition={{ delay: navLinks.length * 0.05 }}
+              >
+                <button
+                  onClick={() => {
+                    setShowEnquiryPopup(true);
+                    setIsOpen(false);
+                  }}
+                  className="w-full gradient-primary-bg text-primary-foreground px-3 py-2 rounded-lg text-sm font-medium hover:scale-105 transition-transform"
+                >
+                  Quick Enquiry
+                </button>
+              </motion.div>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
+    
+    <QuickEnquiryPopup
+      isOpen={showEnquiryPopup}
+      onClose={() => setShowEnquiryPopup(false)}
+    />
     </motion.nav>
   );
 };
