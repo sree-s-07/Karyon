@@ -56,7 +56,7 @@ export const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
             <h3 className="font-display font-bold text-lg gradient-text mb-3">Karyon College</h3>
-            <p className="text-sm text-muted-foreground leading-relaxed">{content.description.slice(0, 120)}...</p>
+            <p className="text-sm text-muted-foreground leading-relaxed">{content.description}</p>
           </div>
           <div>
             <h4 className="font-display font-semibold mb-3">Quick Links</h4>
