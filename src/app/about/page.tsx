@@ -1,24 +1,3 @@
-// 'use client';
-
-// import PageLayout from '@/components/PageLayout';
-// import { FloatingActions } from '@/components/FloatingActions';
-// import { SectionHeading } from '@/components/SectionHeading';
-// import { ScrollReveal } from '@/components/ScrollReveal';
-// import { GraduationCap, Award, Users, BookOpen } from 'lucide-react';
-// import { collegeInfo } from '@/data/mockData';
-
-// const AboutPage = () => {
-//   return (
-//     <PageLayout>
-//       <div className="py-20">
-//         <div className="container mx-auto px-4">
-//           <SectionHeading title="About Us" subtitle="Learn about Karyon College of Paramedical Science" />
-          
-//           <ScrollReveal>
-//             <div className="max-w-4xl mx-auto">
-//               <div className="glass-panel rounded-2xl p-8 mb-12">
-//                 <h2 className="text-2xl font-bold mb-4">Our Mission</h2>
-//                 <p className="text-foreground mb-6">
 //                   {collegeInfo.description}
 //                 </p>
 //                 <p className="text-foreground">
@@ -76,16 +55,59 @@ import { SectionHeading } from '@/components/SectionHeading';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { GraduationCap, Award, Users, BookOpen } from 'lucide-react';
 import { collegeInfo } from '@/data/mockData';
+import { motion } from 'framer-motion';
 
 const AboutPage = () => {
   return (
     <PageLayout>
+      {/* Hero Section */}
+      <section className="relative h-48 md:h-56 overflow-hidden transition-all duration-300 hover:brightness-90" style={{backgroundColor: '#1685a1'}}>
+        {/* Background Pattern */}
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute top-8 left-8 w-24 h-24 border-4 border-white rounded-full"></div>
+          <div className="absolute top-16 right-16 w-16 h-16 border-4 border-white rounded-full"></div>
+          <div className="absolute bottom-8 left-1/4 w-12 h-12 border-4 border-white rounded-full"></div>
+          <div className="absolute bottom-16 right-1/3 w-16 h-16 border-4 border-white rounded-full"></div>
+        </div>
+        
+        {/* Content */}
+        <div className="relative z-10 h-full flex items-center justify-center px-4">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            className="text-center max-w-4xl mx-auto"
+          >
+            <motion.p 
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+              className="text-xs md:text-sm font-medium text-white/90 uppercase tracking-widest mb-2"
+            >
+              ABOUT US
+            </motion.p>
+            <motion.h1 
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="text-2xl md:text-4xl font-bold text-white mb-2 leading-tight"
+            >
+              Karyon College
+            </motion.h1>
+            <motion.p 
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.3 }}
+              className="text-sm md:text-base text-white/80 max-w-2xl mx-auto leading-relaxed"
+            >
+              Excellence in Paramedical Education Since {collegeInfo.established}
+            </motion.p>
+          </motion.div>
+        </div>
+      </section>
+
       <div className="py-20">
         <div className="container mx-auto px-4">
-          <SectionHeading
-            title="About Us"
-            subtitle="Learn about Karyon College of Paramedical Science"
-          />
 
           <ScrollReveal>
             <div className="max-w-5xl mx-auto">

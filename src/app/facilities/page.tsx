@@ -41,9 +41,54 @@ const FacilitiesPage = () => {
 
   return (
   <PageLayout>
+    {/* Hero Section */}
+    <section className="relative h-48 md:h-56 overflow-hidden transition-all duration-300 hover:brightness-90" style={{backgroundColor: '#1685a1'}}>
+      {/* Background Pattern */}
+      <div className="absolute inset-0 opacity-10">
+        <div className="absolute top-8 left-8 w-24 h-24 border-4 border-white rounded-full"></div>
+        <div className="absolute top-16 right-16 w-16 h-16 border-4 border-white rounded-full"></div>
+        <div className="absolute bottom-8 left-1/4 w-12 h-12 border-4 border-white rounded-full"></div>
+        <div className="absolute bottom-16 right-1/3 w-16 h-16 border-4 border-white rounded-full"></div>
+      </div>
+      
+      {/* Content */}
+      <div className="relative z-10 h-full flex items-center justify-center px-4">
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+          className="text-center max-w-4xl mx-auto"
+        >
+          <motion.p 
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="text-xs md:text-sm font-medium text-white/90 uppercase tracking-widest mb-2"
+          >
+            FACILITIES
+          </motion.p>
+          <motion.h1 
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="text-2xl md:text-4xl font-bold text-white mb-2 leading-tight"
+          >
+            Our Infrastructure
+          </motion.h1>
+          <motion.p 
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            className="text-sm md:text-base text-white/80 max-w-2xl mx-auto leading-relaxed"
+          >
+            World-class infrastructure for an exceptional learning experience
+          </motion.p>
+        </motion.div>
+      </div>
+    </section>
+
     <section className="py-20 mesh-bg">
       <div className="container mx-auto px-4">
-        <SectionHeading title="Our Facilities" subtitle="World-class infrastructure for an exceptional learning experience" />
         <div className={`grid md:grid-cols-2 lg:grid-cols-3 gap-8 transition-all duration-300 ${modal ? 'blur-sm' : ''}`}>
           {facilitiesData.map((f, i) => {
             const Icon = iconMap[f.icon] || GraduationCap;

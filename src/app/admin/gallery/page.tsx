@@ -160,14 +160,14 @@ const AdminGallery = () => {
       <AnimatePresence>
         {modal && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/50" onClick={() => setModal(false)}>
-            <motion.div initial={{ scale: 0.8 }} animate={{ scale: 1 }} exit={{ scale: 0.8 }} onClick={(e) => e.stopPropagation()} className="glass-panel rounded-3xl p-8 max-w-md w-full">
-              <div className="flex items-center justify-between mb-6">
+            <motion.div initial={{ scale: 0.8 }} animate={{ scale: 1 }} exit={{ scale: 0.8 }} onClick={(e) => e.stopPropagation()} className="glass-panel rounded-3xl p-8 max-w-md w-full max-h-[90vh] flex flex-col">
+              <div className="flex items-center justify-between mb-6 flex-shrink-0">
                 <h2 className="text-xl font-display font-bold">Add Image</h2>
                 <button onClick={() => setModal(false)} className="p-2 rounded-lg hover:bg-muted transition-colors">
                   <X size={20} />
                 </button>
               </div>
-              <div className="space-y-4">
+              <div className="space-y-4 overflow-y-auto flex-1">
                 <input 
                   placeholder="Image Title" 
                   value={form.title} 

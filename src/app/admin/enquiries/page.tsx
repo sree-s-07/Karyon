@@ -6,14 +6,30 @@ import { AdminLayout } from '@/components/AdminLayout';
 import { enquiryStorage } from '@/utils/enquiryStorage';
 import { toast } from 'sonner';
 import { Trash2, Eye, X } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 const AdminEnquiries = () => {
+  const router = useRouter();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [items, setItems] = useState<any[]>([]);
   const [selectedMessage, setSelectedMessage] = useState<any | null>(null);
   const [messageModal, setMessageModal] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Check authentication on client side
+    const authenticated = localStorage.getItem('isAdminAuthenticated') === 'true';
+    setIsAuthenticated(authenticated);
+    
+    if (!authenticated) {
+      router.push('/admin/login');
+      return;
+    }
+  }, [router]);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    
     const fetchEnquiries = async () => {
       try {
         const response = await fetch('/api/enquiries');
@@ -32,7 +48,7 @@ const AdminEnquiries = () => {
     };
 
     fetchEnquiries();
-  }, []);
+  }, [isAuthenticated]);
 
   const refreshEnquiries = async () => {
     try {
