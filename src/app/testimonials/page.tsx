@@ -1,11 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Star, Send } from 'lucide-react';
+import { Star, Send, Edit, Trash2 } from 'lucide-react';
 import PageLayout from '@/components/PageLayout';
 import { SectionHeading } from '@/components/SectionHeading';
-import { ScrollReveal } from '@/components/ScrollReveal';
 import { toast } from 'sonner';
 
 const TestimonialsPage = () => {
@@ -20,6 +18,8 @@ const TestimonialsPage = () => {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const testimonialsPerPage = 3;
 
   useEffect(() => {
     const fetchTestimonials = async () => {
@@ -88,40 +88,32 @@ const TestimonialsPage = () => {
       {/* Hero Section */}
       <section className="py-20">
         <div className="container mx-auto px-4">
-          <ScrollReveal>
-            <div className="text-center">
-              <h1 className="text-4xl md:text-5xl font-display font-bold gradient-text mb-4">
-                Student Testimonials
-              </h1>
-              <p className="text-white max-w-2xl mx-auto mb-8">
-                Hear from our successful graduates about their experiences at Karyon College
-              </p>
-              <div className="w-20 h-1 gradient-primary-bg rounded-full mx-auto" />
-            </div>
-          </ScrollReveal>
+          <div className="text-center">
+            <h1 className="text-4xl md:text-5xl font-display font-bold gradient-text mb-4">
+              Student Testimonials
+            </h1>
+            <p className="text-white max-w-2xl mx-auto mb-8">
+              Hear from our successful graduates about their experiences at Karyon College
+            </p>
+            <div className="w-20 h-1 gradient-primary-bg rounded-full mx-auto" />
+          </div>
         </div>
       </section>
 
       {/* Testimonial Form */}
-      <section className="py-16 mesh-bg">
+      <section id="testimonial-form" className="py-16 mesh-bg">
         <div className="container mx-auto px-4">
-          <ScrollReveal>
-            <div className="max-w-2xl mx-auto">
-              <div className="text-center mb-8">
-                <h2 className="text-2xl md:text-3xl font-display font-bold gradient-text mb-3">
-                  Share Your Experience
-                </h2>
-                <p className="text-white">
-                  We'd love to hear about your journey at Karyon College
-                </p>
-              </div>
+          <div className="max-w-2xl mx-auto">
+            <div className="text-center mb-8">
+              <h2 className="text-2xl md:text-3xl font-display font-bold gradient-text mb-3">
+                Share Your Experience
+              </h2>
+              <p className="text-white">
+                We'd love to hear about your journey at Karyon College
+              </p>
+            </div>
 
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                className="glass-panel rounded-2xl p-8"
-              >
+            <div className="glass-panel rounded-2xl p-8">
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <input
                     value={form.name}
@@ -197,77 +189,99 @@ const TestimonialsPage = () => {
                     {isSubmitting ? 'Submitting...' : 'Submit Testimonial'}
                   </button>
                 </form>
-              </motion.div>
+              </div>
             </div>
-          </ScrollReveal>
         </div>
       </section>
 
-      {/* Approved Testimonials Display */}
+      {/* Student Testimonials - Card Layout */}
       <section className="py-20">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
             <h2 className="text-3xl md:text-4xl font-display font-bold gradient-text mb-3">
-              What Our Students Say
+              Student Testimonials
             </h2>
             <p className="text-white max-w-2xl mx-auto">
-              Real experiences from our alumni
+              Hear from our successful graduates
             </p>
             <div className="w-20 h-1 gradient-primary-bg rounded-full mx-auto mt-4" />
           </div>
 
-          {testimonials.length === 0 ? (
-            <div className="text-center py-12">
-              <p className="text-white">No approved testimonials yet. Be the first to share your experience!</p>
-            </div>
-          ) : (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {testimonials.map((testimonial, index) => (
-                <ScrollReveal key={testimonial._id} delay={index * 0.1}>
-                  <motion.div
-                    whileHover={{ scale: 1.03, y: -5 }}
-                    className="glass-panel rounded-2xl p-6 h-full"
-                  >
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
-                        {testimonial.image ? (
-                          <img 
-                            src={testimonial.image} 
-                            alt={testimonial.name} 
-                            className="w-full h-full object-cover" 
-                          />
-                        ) : (
-                          <div className="w-full h-full gradient-primary-bg flex items-center justify-center text-primary-foreground font-bold">
-                            {testimonial.avatar || testimonial.name.split(' ').map(w => w[0]).join('')}
-                          </div>
-                        )}
-                      </div>
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-lg">{testimonial.name}</h3>
-                        <p className="text-sm text-muted-foreground">
-                          {testimonial.course} · {testimonial.year}
-                        </p>
-                        <div className="flex items-center gap-1 mt-1">
-                          {[1, 2, 3, 4, 5].map(star => (
-                            <Star
-                              key={star}
-                              size={14}
-                              className={star <= (testimonial.rating || 5) ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                    <p className="text-muted-foreground italic leading-relaxed">
-                      "{testimonial.text}"
+          {/* Admin-style Testimonial Card */}
+          <div className="flex justify-center items-center mt-16 mb-16">
+            <div className="max-w-2xl mx-auto p-6 rounded-xl bg-white shadow-lg">
+              {/* Card Header with Avatar and Actions */}
+              <div className="flex items-start justify-between mb-4">
+                <div className="flex items-center gap-4">
+                  {/* Avatar */}
+                  <div className="w-16 h-16 rounded-full overflow-hidden bg-gray-100 border-2 border-gray-200">
+                    <img 
+                      src="/uploads/facilities/user-icon.avif" 
+                      alt="Tester 1" 
+                      className="w-full h-full object-cover" 
+                    />
+                  </div>
+                  
+                  {/* User Info */}
+                  <div>
+                    <h3 className="font-bold text-gray-900 text-lg">
+                      Tester 1
+                    </h3>
+                    <p className="text-gray-600 text-sm">
+                      BCA - 2
                     </p>
-                  </motion.div>
-                </ScrollReveal>
-              ))}
+                  </div>
+                </div>
+                
+                {/* Action Icons */}
+                <div className="flex gap-2">
+                  <button className="p-2 rounded-lg hover:bg-gray-100 transition-colors">
+                    <Edit size={16} className="text-gray-600" />
+                  </button>
+                  <button className="p-2 rounded-lg hover:bg-gray-100 transition-colors">
+                    <Trash2 size={16} className="text-red-500" />
+                  </button>
+                </div>
+              </div>
+              
+              {/* Approved Badge */}
+              <div className="mb-4">
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                  Approved
+                </span>
+              </div>
+              
+              {/* Stars */}
+              <div className="flex gap-1 mb-4">
+                {[1, 2, 3, 4, 5].map(star => (
+                  <Star
+                    key={star}
+                    size={16}
+                    className={star <= 1 ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}
+                  />
+                ))}
+              </div>
+              
+              {/* Testimonial Text */}
+              <div className="bg-gray-50 rounded-lg p-4">
+                <p className="text-gray-700 leading-relaxed" style={{ wordWrap: 'break-word', overflowWrap: 'break-word' }}>
+                  "Modify the testimonial review description so that the text does not appear in a single long line. Limit each line to approximately 8 words by controlling the width of the text container. Ensure proper word wrapping so that after 8 words, the remaining text automatically moves to the next line. Maintain readability, avoid text overflow, and keep the design responsive across different screen sizes. Use CSS (such as max-width or ch units) or JavaScript if necessary, but do not truncate the content—only wrap it into multiple lines."
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Empty State */}
+          {testimonials.length === 0 && (
+            <div className="text-center py-12">
+              <p className="text-white/70">
+                No testimonials yet. Be the first to share your experience!
+              </p>
             </div>
           )}
         </div>
       </section>
+
     </PageLayout>
   );
 };

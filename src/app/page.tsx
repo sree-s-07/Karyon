@@ -38,6 +38,8 @@ const HomePage = () => {
   });
   const [testimonialModal, setTestimonialModal] = useState(false);
   const [testimonialSuccess, setTestimonialSuccess] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const testimonialsPerPage = 3;
   const heroRef = useRef(null);
 
   // Helper function to organize courses into dynamic categories
@@ -539,85 +541,89 @@ const HomePage = () => {
           <div className="w-20 h-1 gradient-primary-bg rounded-full mx-auto mt-4" />
         </div>
           
-          {/* Testimonials Carousel */}
-          <div className="relative">
-            <div className="overflow-hidden">
-              <div className="flex gap-6 animate-scroll">
-                {/* Testimonials */}
-                {testimonials.map((t, i) => (
-                  <div key={t._id} className="min-w-[400px] md:min-w-[500px] flex-shrink-0">
-                    <motion.div 
-                      whileHover={{ scale: 1.02 }} 
-                      className="glass-panel rounded-2xl p-6 relative h-full"
-                    >
-                      <Quote size={32} className="text-primary/20 absolute top-4 right-4" />
-                      <p className="text-sm text-muted-foreground mb-4 italic">"{t.text}"</p>
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0">
-                          {t.image ? (
-                            <img src={t.image} alt={t.name} className="w-full h-full object-cover" />
-                          ) : (
-                            <div className="w-full h-full gradient-primary-bg flex items-center justify-center text-primary-foreground font-bold text-sm">
-                              {t.avatar || t.name.split(' ').map(w => w[0]).join('')}
-                            </div>
-                          )}
-                        </div>
-                        <div className="flex-1">
-                          <p className="font-semibold text-sm">{t.name}</p>
-                          <p className="text-xs text-muted-foreground">{t.course} - {t.year}</p>
-                          <div className="flex items-center gap-1 mt-1">
-                            {[1, 2, 3, 4, 5].map(star => (
-                              <Star
-                                key={star}
-                                size={12}
-                                className={star <= (t.rating || 5) ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}
-                              />
-                            ))}
+          {/* Static Testimonials Grid with Pagination */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {/* Calculate current page testimonials */}
+            {testimonials
+              .slice((currentPage - 1) * testimonialsPerPage, currentPage * testimonialsPerPage)
+              .map((t, i) => (
+                <ScrollReveal key={t._id} delay={i * 0.1}>
+                  <motion.div 
+                    whileHover={{ scale: 1.02 }} 
+                    className="glass-panel rounded-2xl p-6 relative h-full"
+                  >
+                    <Quote size={32} className="text-primary/20 absolute top-4 right-4" />
+                    <p className="text-sm text-muted-foreground mb-4 italic">"{t.text}"</p>
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0">
+                        {t.image ? (
+                          <img src={t.image} alt={t.name} className="w-full h-full object-cover" />
+                        ) : (
+                          <div className="w-full h-full gradient-primary-bg flex items-center justify-center text-primary-foreground font-bold text-sm">
+                            {t.avatar || t.name.split(' ').map(w => w[0]).join('')}
                           </div>
+                        )}
+                      </div>
+                      <div className="flex-1">
+                        <p className="font-semibold text-sm">{t.name}</p>
+                        <p className="text-xs text-muted-foreground">{t.course} - {t.year}</p>
+                        <div className="flex items-center gap-1 mt-1">
+                          {[1, 2, 3, 4, 5].map(star => (
+                            <Star
+                              key={star}
+                              size={12}
+                              className={star <= (t.rating || 5) ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}
+                            />
+                          ))}
                         </div>
                       </div>
-                    </motion.div>
-                  </div>
-                ))}
-                {/* Duplicate set for seamless looping - only show if there are multiple testimonials */}
-                {testimonials.length > 1 && testimonials.map((t, i) => (
-                  <div key={`duplicate-${t._id}`} className="min-w-[400px] md:min-w-[500px] flex-shrink-0">
-                    <motion.div 
-                      whileHover={{ scale: 1.02 }} 
-                      className="glass-panel rounded-2xl p-6 relative h-full"
-                    >
-                      <Quote size={32} className="text-primary/20 absolute top-4 right-4" />
-                      <p className="text-sm text-muted-foreground mb-4 italic">"{t.text}"</p>
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0">
-                          {t.image ? (
-                            <img src={t.image} alt={t.name} className="w-full h-full object-cover" />
-                          ) : (
-                            <div className="w-full h-full gradient-primary-bg flex items-center justify-center text-primary-foreground font-bold text-sm">
-                              {t.avatar || t.name.split(' ').map(w => w[0]).join('')}
-                            </div>
-                          )}
-                        </div>
-                        <div className="flex-1">
-                          <p className="font-semibold text-sm">{t.name}</p>
-                          <p className="text-xs text-muted-foreground">{t.course} - {t.year}</p>
-                          <div className="flex items-center gap-1 mt-1">
-                            {[1, 2, 3, 4, 5].map(star => (
-                              <Star
-                                key={star}
-                                size={12}
-                                className={star <= (t.rating || 5) ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}
-                              />
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    </motion.div>
-                  </div>
+                    </div>
+                  </motion.div>
+                </ScrollReveal>
+              ))}
+            {testimonials.length === 0 && (
+              <div className="col-span-full text-center py-12">
+                <p className="text-white/70">No testimonials yet. Be the first to share your experience!</p>
+              </div>
+            )}
+          </div>
+          
+          {/* Pagination Controls */}
+          {testimonials.length > testimonialsPerPage && (
+            <div className="flex justify-center items-center gap-2 mt-8">
+              <button
+                onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                disabled={currentPage === 1}
+                className="p-2 rounded-lg glass-panel hover:scale-105 transition-transform disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <ArrowRight size={16} className="rotate-180" />
+              </button>
+              
+              <div className="flex gap-1">
+                {Array.from({ length: Math.ceil(testimonials.length / testimonialsPerPage) }, (_, i) => i + 1).map(page => (
+                  <button
+                    key={page}
+                    onClick={() => setCurrentPage(page)}
+                    className={`w-8 h-8 rounded-lg transition-colors ${
+                      currentPage === page 
+                        ? 'gradient-primary-bg text-primary-foreground' 
+                        : 'glass-panel hover:bg-muted'
+                    }`}
+                  >
+                    {page}
+                  </button>
                 ))}
               </div>
+              
+              <button
+                onClick={() => setCurrentPage(prev => Math.min(prev + 1, Math.ceil(testimonials.length / testimonialsPerPage)))}
+                disabled={currentPage === Math.ceil(testimonials.length / testimonialsPerPage)}
+                className="p-2 rounded-lg glass-panel hover:scale-105 transition-transform disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <ArrowRight size={16} />
+              </button>
             </div>
-          </div>
+          )}
           
           {/* Feedback Button */}
           <div className="text-center mt-8">
