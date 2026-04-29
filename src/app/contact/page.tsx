@@ -162,15 +162,24 @@ const ContactPage = () => {
                   {[
                     { name: 'name', type: 'text', placeholder: 'Your Name', required: true },
                     { name: 'email', type: 'email', placeholder: 'Your Email', required: true },
-                    { name: 'phone', type: 'tel', placeholder: 'Phone Number', required: false },
+                    { name: 'phone', type: 'tel', placeholder: 'Phone Number', required: false, maxLength: 10 },
                   ].map(f => (
                     <input
                       key={f.name}
                       type={f.type}
                       placeholder={f.placeholder}
                       required={f.required}
+                      maxLength={f.maxLength}
                       value={form[f.name as keyof typeof form]}
-                      onChange={(e) => setForm(prev => ({ ...prev, [f.name]: e.target.value }))}
+                      onChange={(e) => {
+                        if (f.name === 'phone') {
+                          // Only allow numbers and limit to 10 digits
+                          const value = e.target.value.replace(/\D/g, '').slice(0, 10);
+                          setForm(prev => ({ ...prev, [f.name]: value }));
+                        } else {
+                          setForm(prev => ({ ...prev, [f.name]: e.target.value }));
+                        }
+                      }}
                       className="w-full px-4 py-3 rounded-xl bg-white border border-gray-300 text-gray-900 placeholder-gray-400 focus:border-primary focus:ring-2 focus:ring-primary outline-none transition-colors"
                     />
                   ))}
