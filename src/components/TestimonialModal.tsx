@@ -17,7 +17,7 @@ const TestimonialModal = ({ isOpen, onClose, onSuccess }: TestimonialModalProps)
     course: '', 
     year: '', 
     text: '', 
-    image: '', 
+    image: null as File | null, 
     rating: 5 
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -31,21 +31,51 @@ const TestimonialModal = ({ isOpen, onClose, onSuccess }: TestimonialModalProps)
 
     setIsSubmitting(true);
     
-    // Prepare payload for debugging
-    const payload = {
-      name: form.name.trim(),
-      course: form.course.trim(),
-      year: form.year.trim(),
-      text: form.text.trim(),
-      image: form.image.trim() || '',
-      rating: form.rating,
-      avatar: form.name.split(' ').map(w => w[0]).join(''),
-      status: 'pending'
-    };
-    
-    console.log('Submitting testimonial with payload:', payload);
-    
     try {
+      let imageUrl = '';
+      
+      // Upload image if provided, otherwise use default
+      if (form.image) {
+        console.log('Uploading image:', form.image.name);
+        const uploadFormData = new FormData();
+        uploadFormData.append('file', form.image);
+        
+        const uploadResponse = await fetch('/api/upload', {
+          method: 'POST',
+          body: uploadFormData,
+        });
+        
+        if (uploadResponse.ok) {
+          const uploadResult = await uploadResponse.json();
+          imageUrl = uploadResult.imageUrl;
+          console.log('Image uploaded successfully:', imageUrl);
+        } else {
+          const uploadError = await uploadResponse.json();
+          console.error('Image upload failed:', uploadError);
+          toast.error('Failed to upload image. Please try again.');
+          return;
+        }
+      } else {
+        // Use default user.png if no image selected
+        imageUrl = '/uploads/facilities/user.png';
+        console.log('Using default image:', imageUrl);
+      }
+      
+      // Prepare testimonial payload
+      const payload = {
+        name: form.name.trim(),
+        course: form.course.trim(),
+        year: form.year.trim(),
+        text: form.text.trim(),
+        image: imageUrl,
+        rating: form.rating,
+        avatar: form.name.split(' ').map(w => w[0]).join(''),
+        status: 'pending'
+      };
+      
+      console.log('Submitting testimonial with payload:', payload);
+      
+      // Submit testimonial
       const response = await fetch('/api/testimonials', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -59,7 +89,7 @@ const TestimonialModal = ({ isOpen, onClose, onSuccess }: TestimonialModalProps)
         const result = await response.json();
         console.log('API Response data:', result);
         toast.success('Testimonial submitted successfully! It will be visible after approval.');
-        setForm({ name: '', course: '', year: '', text: '', image: '', rating: 5 });
+        setForm({ name: '', course: '', year: '', text: '', image: null, rating: 5 });
         onClose();
         onSuccess();
       } else {
@@ -75,8 +105,13 @@ const TestimonialModal = ({ isOpen, onClose, onSuccess }: TestimonialModalProps)
     }
   };
 
-  const handleInputChange = (field: string, value: string | number) => {
+  const handleInputChange = (field: string, value: string | number | File | null) => {
     setForm(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    handleInputChange('image', file);
   };
 
   return (
@@ -129,13 +164,21 @@ const TestimonialModal = ({ isOpen, onClose, onSuccess }: TestimonialModalProps)
                 />
               </div>
               
-              {/* Row 3: Image URL */}
-              <input 
-                value={form.image} 
-                onChange={e => handleInputChange('image', e.target.value)} 
-                placeholder="Image URL (optional)" 
-                className="w-full px-3 py-2.5 rounded-lg bg-muted border border-border focus:border-primary outline-none text-sm" 
-              />
+              {/* Row 3: Image Upload */}
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-foreground">Image (optional)</label>
+                <input 
+                  type="file" 
+                  onChange={handleFileChange} 
+                  accept="image/*"
+                  className="w-full px-3 py-2.5 rounded-lg bg-muted border border-border focus:border-primary outline-none text-sm file:mr-4 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 cursor-pointer" 
+                />
+                {form.image && (
+                  <p className="text-xs text-muted-foreground">
+                    Selected: {form.image.name}
+                  </p>
+                )}
+              </div>
               
               {/* Row 4: Rating */}
               <div className="flex items-center gap-3">
@@ -167,7 +210,7 @@ const TestimonialModal = ({ isOpen, onClose, onSuccess }: TestimonialModalProps)
                 value={form.text} 
                 onChange={e => handleInputChange('text', e.target.value)} 
                 placeholder="Your Testimonial *" 
-                rows={3} 
+                rows={5} 
                 className="w-full px-3 py-2.5 rounded-lg bg-muted border border-border focus:border-primary outline-none text-sm resize-none" 
                 required
               />
