@@ -38,9 +38,7 @@ const HomePage = () => {
   });
   const [testimonialModal, setTestimonialModal] = useState(false);
   const [testimonialSuccess, setTestimonialSuccess] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
-  const testimonialsPerPage = 3;
-  const heroRef = useRef(null);
+    const heroRef = useRef(null);
 
   // Helper function to organize courses into dynamic categories
   const organizeCourses = (courses: any[]) => {
@@ -541,16 +539,56 @@ const HomePage = () => {
           <div className="w-20 h-1 gradient-primary-bg rounded-full mx-auto mt-4" />
         </div>
           
-          {/* Static Testimonials Grid with Pagination */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {/* Calculate current page testimonials */}
-            {testimonials
-              .slice((currentPage - 1) * testimonialsPerPage, currentPage * testimonialsPerPage)
-              .map((t, i) => (
-                <ScrollReveal key={t._id} delay={i * 0.1}>
+          {/* Infinite Auto-Scrolling Testimonials */}
+          <div className="relative overflow-hidden group">
+            <style jsx>{`
+              @keyframes scroll-left {
+                0% {
+                  transform: translateX(0);
+                }
+                100% {
+                  transform: translateX(-50%);
+                }
+              }
+              
+              .marquee-container {
+                display: flex;
+                animation: scroll-left 30s linear infinite;
+              }
+              
+              .marquee-container:hover {
+                animation-play-state: paused;
+              }
+              
+              .testimonial-card {
+                flex-shrink: 0;
+                width: 320px;
+                margin-right: 24px;
+              }
+              
+              @media (max-width: 640px) {
+                .testimonial-card {
+                  width: 280px;
+                  margin-right: 20px;
+                }
+              }
+              
+              @media (max-width: 480px) {
+                .testimonial-card {
+                  width: 260px;
+                  margin-right: 16px;
+                }
+              }
+            `}</style>
+            
+            <div className="marquee-container">
+              {/* First set of testimonials */}
+              {testimonials.map((t, i) => (
+                <div key={`first-${t._id}`} className="testimonial-card">
                   <motion.div 
-                    whileHover={{ scale: 1.02 }} 
-                    className="glass-panel rounded-2xl p-6 relative h-full"
+                    whileHover={{ scale: 1.05, y: -5 }} 
+                    transition={{ type: "spring", stiffness: 300 }}
+                    className="glass-panel rounded-2xl p-6 relative h-full cursor-pointer"
                   >
                     <Quote size={32} className="text-primary/20 absolute top-4 right-4" />
                     <p className="text-sm text-muted-foreground mb-4 italic">"{t.text}"</p>
@@ -579,51 +617,61 @@ const HomePage = () => {
                       </div>
                     </div>
                   </motion.div>
-                </ScrollReveal>
+                </div>
               ))}
-            {testimonials.length === 0 && (
-              <div className="col-span-full text-center py-12">
-                <p className="text-white/70">No testimonials yet. Be the first to share your experience!</p>
-              </div>
-            )}
-          </div>
-          
-          {/* Pagination Controls */}
-          {testimonials.length > testimonialsPerPage && (
-            <div className="flex justify-center items-center gap-2 mt-8">
-              <button
-                onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                disabled={currentPage === 1}
-                className="p-2 rounded-lg glass-panel hover:scale-105 transition-transform disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <ArrowRight size={16} className="rotate-180" />
-              </button>
               
-              <div className="flex gap-1">
-                {Array.from({ length: Math.ceil(testimonials.length / testimonialsPerPage) }, (_, i) => i + 1).map(page => (
-                  <button
-                    key={page}
-                    onClick={() => setCurrentPage(page)}
-                    className={`w-8 h-8 rounded-lg transition-colors ${
-                      currentPage === page 
-                        ? 'gradient-primary-bg text-primary-foreground' 
-                        : 'glass-panel hover:bg-muted'
-                    }`}
+              {/* Duplicate set for seamless loop */}
+              {testimonials.map((t, i) => (
+                <div key={`second-${t._id}`} className="testimonial-card">
+                  <motion.div 
+                    whileHover={{ scale: 1.05, y: -5 }} 
+                    transition={{ type: "spring", stiffness: 300 }}
+                    className="glass-panel rounded-2xl p-6 relative h-full cursor-pointer"
                   >
-                    {page}
-                  </button>
-                ))}
-              </div>
+                    <Quote size={32} className="text-primary/20 absolute top-4 right-4" />
+                    <p className="text-sm text-muted-foreground mb-4 italic">"{t.text}"</p>
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0">
+                        {t.image ? (
+                          <img src={t.image} alt={t.name} className="w-full h-full object-cover" />
+                        ) : (
+                          <div className="w-full h-full gradient-primary-bg flex items-center justify-center text-primary-foreground font-bold text-sm">
+                            {t.avatar || t.name.split(' ').map(w => w[0]).join('')}
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex-1">
+                        <p className="font-semibold text-sm">{t.name}</p>
+                        <p className="text-xs text-muted-foreground">{t.course} - {t.year}</p>
+                        <div className="flex items-center gap-1 mt-1">
+                          {[1, 2, 3, 4, 5].map(star => (
+                            <Star
+                              key={star}
+                              size={12}
+                              className={star <= (t.rating || 5) ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                </div>
+              ))}
               
-              <button
-                onClick={() => setCurrentPage(prev => Math.min(prev + 1, Math.ceil(testimonials.length / testimonialsPerPage)))}
-                disabled={currentPage === Math.ceil(testimonials.length / testimonialsPerPage)}
-                className="p-2 rounded-lg glass-panel hover:scale-105 transition-transform disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <ArrowRight size={16} />
-              </button>
+              {/* Fallback for empty state */}
+              {testimonials.length === 0 && (
+                <div className="testimonial-card">
+                  <div className="glass-panel rounded-2xl p-6 text-center">
+                    <p className="text-white/70">No testimonials yet. Be the first to share your experience!</p>
+                  </div>
+                </div>
+              )}
             </div>
-          )}
+            
+            {/* Gradient fade edges for smooth appearance */}
+            <div className="absolute left-0 top-0 bottom-0 w-20 bg-gradient-to-r from-background to-transparent z-10 pointer-events-none" />
+            <div className="absolute right-0 top-0 bottom-0 w-20 bg-gradient-to-l from-background to-transparent z-10 pointer-events-none" />
+          </div>
           
           {/* Feedback Button */}
           <div className="text-center mt-8">
