@@ -47,7 +47,7 @@ const DepartmentPage = () => {
       sections: ['BMLT', 'DMLT', 'UPCOMING'] // These will be filtered based on actual courses
     },
     degree: {
-      name: 'Degree College',
+      name: 'Degree Science',
       email: 'karyoncwa07@gmail.com',
       contact: '8989115868, 6262586862',
       campusArea: '152024 sq.ft.',

@@ -388,13 +388,13 @@ export default function HomePage() {
                   <div className="relative w-full h-40 rounded-xl overflow-hidden mb-4">
                     <Image
                       src="/images/Scholarship.jpg"
-                      alt="Degree College"
+                      alt="Degree Science"
                       fill
                       className="object-cover"
                     />
                   </div>
                   <div className="flex items-center gap-2 mb-2">
-                    <h3 className="font-display font-bold text-lg">Degree College</h3>
+                    <h3 className="font-display font-bold text-lg">Degree Science</h3>
                     <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
                       DEGREE
                     </span>

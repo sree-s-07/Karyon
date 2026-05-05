@@ -20,8 +20,8 @@ const CourseSectionSchema = new mongoose.Schema({
   department: {
     type: String,
     required: true,
-    enum: ['Paramedical Science', 'Degree College'],
-    default: 'Degree College'
+    enum: ['Paramedical Science', 'Degree Science'],
+    default: 'Degree Science'
   },
   backgroundImage: {
     type: String,

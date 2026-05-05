@@ -14,7 +14,7 @@ const AdminCourses = () => {
   const [form, setForm] = useState({ name: '', duration: '', seats: '', description: '', category: 'BSC' as string, image: null as File | null, imagePreview: '' as string });
   const [sectionForm, setSectionForm] = useState({ 
   name: '', 
-  department: 'Degree College',
+  department: 'Degree Science',
   image: null as File | null,
   imagePreview: '' as string
 });
@@ -240,7 +240,7 @@ const AdminCourses = () => {
     }
 
     // Validate department value
-    const validDepartments = ['Degree College', 'Paramedical Science'];
+    const validDepartments = ['Degree Science', 'Paramedical Science'];
     if (!validDepartments.includes(sectionForm.department)) {
       toast.error('Invalid department selected');
       return;
@@ -282,7 +282,7 @@ const AdminCourses = () => {
         // Reset form and close modal
         setSectionForm({ 
           name: '', 
-          department: 'Degree College',
+          department: 'Degree Science',
           image: null,
           imagePreview: ''
         });
@@ -315,7 +315,7 @@ const AdminCourses = () => {
       name: sectionId,
       title: sectionTitle,
       color: randomColor,
-      department: 'Degree College' // Add missing department field
+      department: 'Degree Science' // Add missing department field
     };
 
     try {
@@ -379,7 +379,7 @@ const AdminCourses = () => {
           className="gradient-primary-bg text-primary-foreground px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2"
         >
           <Plus size={16} />
-          Create Section
+          Create Course
         </motion.button>
       </div>
 
@@ -539,7 +539,7 @@ const AdminCourses = () => {
             >
               <div className="flex items-center justify-between mb-6 flex-shrink-0">
                 <h2 className="text-xl font-display font-bold">
-                  {modal.type === 'section' ? 'Create Section' : (modal.editing ? 'Edit Course' : 'Add Course')}
+                  {modal.type === 'section' ? 'Create Course' : (modal.editing ? 'Edit Course' : 'Add Course')}
                 </h2>
                 <button onClick={() => setModal({ open: false, editing: null })}>
                   <X size={20} />
@@ -601,7 +601,7 @@ const AdminCourses = () => {
                       onChange={(e) => setSectionForm(prev => ({ ...prev, department: e.target.value }))}
                       className="w-full px-4 py-3 rounded-xl bg-white border border-gray-300 text-gray-900 focus:border-primary focus:ring-2 focus:ring-primary outline-none transition-colors"
                     >
-                      <option value="Degree College">Degree College</option>
+                      <option value="Degree Science">Degree Science</option>
                       <option value="Paramedical Science">Paramedical Science</option>
                     </select>
                   </div>
@@ -619,7 +619,7 @@ const AdminCourses = () => {
                       onClick={createNewSectionFromModal}
                       className="flex-1 px-4 py-3 rounded-xl gradient-primary-bg text-primary-foreground font-semibold hover:opacity-90 transition-opacity"
                     >
-                      Create Section
+                      Create Course
                     </button>
                   </div>
                 </div>

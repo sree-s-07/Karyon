@@ -96,8 +96,8 @@ export async function POST(request: NextRequest) {
     }
 
     // Validate department enum
-    if (!['Paramedical Science', 'Degree College'].includes(department)) {
-      return NextResponse.json({ error: 'Invalid department. Must be "Paramedical Science" or "Degree College"' }, { status: 400 });
+    if (!['Paramedical Science', 'Degree Science'].includes(department)) {
+      return NextResponse.json({ error: 'Invalid department. Must be "Paramedical Science" or "Degree Science"' }, { status: 400 });
     }
 
     // Handle image upload if present

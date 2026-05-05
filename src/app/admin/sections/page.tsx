@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 const AdminSections = () => {
   const [sections, setSections] = useState<any[]>([]);
   const [modal, setModal] = useState<{ open: boolean; editing: any | null }>({ open: false, editing: null });
-  const [form, setForm] = useState({ name: '', department: 'Degree College' });
+  const [form, setForm] = useState({ name: '', department: 'Degree Science' });
 
   useEffect(() => {
     const loadSections = async () => {
@@ -36,7 +36,7 @@ const AdminSections = () => {
   };
 
   const openNew = () => {
-    setForm({ name: '', department: 'Degree College' });
+    setForm({ name: '', department: 'Degree Science' });
     setModal({ open: true, editing: null });
   };
 
@@ -60,7 +60,7 @@ const AdminSections = () => {
         setSections(prev => [newSection, ...prev]);
         toast.success('Section added successfully');
         setModal({ open: false, editing: null });
-        setForm({ name: '', department: 'Degree College' });
+        setForm({ name: '', department: 'Degree Science' });
       } else {
         const error = await response.json();
         toast.error(error.error || 'Failed to add section');
@@ -276,7 +276,7 @@ const AdminSections = () => {
                     onChange={e => setForm(prev => ({ ...prev, department: e.target.value }))}
                     className="w-full px-3 py-2 rounded-lg bg-muted/50 border border-border/50 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                   >
-                    <option value="Degree College">Degree College</option>
+                    <option value="Degree Science">Degree Science</option>
                     <option value="Paramedical Science">Paramedical Science</option>
                   </select>
                 </motion.div>
