@@ -7,13 +7,14 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard, BookOpen, Image, Building2, GraduationCap,
   MessageSquare, Quote, FileText, Menu, X, Sun, Moon, ArrowLeft,
-  LogOut,
+  LogOut, Plus,
 } from 'lucide-react';
 import { useTheme } from '@/hooks/useTheme';
 import logo from '@/assets/logo.png';
 
 const sidebarLinks = [
   { label: 'Dashboard', path: '/admin', icon: LayoutDashboard },
+  { label: 'Create Course', path: '/admin/courses?create=true', icon: Plus },
   { label: 'Courses', path: '/admin/courses', icon: BookOpen },
   { label: 'Gallery', path: '/admin/gallery', icon: Image },
   { label: 'Facilities', path: '/admin/facilities', icon: Building2 },

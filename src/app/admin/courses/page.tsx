@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useSearchParams } from 'next/navigation';
 import { Plus, Edit, Trash2, X } from 'lucide-react';
 import { AdminLayout } from '@/components/AdminLayout';
 import { courseStorage } from '@/utils/courseStorage';
@@ -21,6 +22,7 @@ const AdminCourses = () => {
   const [loading, setLoading] = useState(true);
   const [newSectionName, setNewSectionName] = useState('');
   const [categories, setCategories] = useState<any[]>([]);
+  const searchParams = useSearchParams();
 
   // Check if we're in admin panel (always true for this component)
   const isAdminPanel = true;
@@ -54,6 +56,18 @@ const AdminCourses = () => {
     loadCourses();
     loadSections();
   }, []); // Keep empty to avoid infinite loops, but data will load on every mount
+
+  // Check for create parameter and auto-open modal
+  useEffect(() => {
+    const createParam = searchParams.get('create');
+    if (createParam === 'true' && !modal.open) {
+      // Auto-open the create course modal
+      setModal({ open: true, editing: null, type: 'section' });
+      
+      // Clean up the URL parameter
+      window.history.replaceState({}, '', '/admin/courses');
+    }
+  }, [searchParams, modal.open]);
 
   // Refetch courses function
   const refetchCourses = async () => {
