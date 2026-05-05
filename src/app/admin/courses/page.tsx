@@ -10,11 +10,20 @@ import { toast } from 'sonner';
 
 const AdminCourses = () => {
   const [items, setItems] = useState<any[]>([]);
-  const [modal, setModal] = useState<{ open: boolean; editing: any | null; category?: string }>({ open: false, editing: null });
+  const [modal, setModal] = useState<{ open: boolean; editing: any | null; category?: string; type?: 'course' | 'section' }>({ open: false, editing: null });
   const [form, setForm] = useState({ name: '', duration: '', seats: '', description: '', category: 'BSC' as string, image: null as File | null, imagePreview: '' as string });
+  const [sectionForm, setSectionForm] = useState({ 
+  name: '', 
+  department: 'Degree College',
+  image: null as File | null,
+  imagePreview: '' as string
+});
   const [loading, setLoading] = useState(true);
   const [newSectionName, setNewSectionName] = useState('');
   const [categories, setCategories] = useState<any[]>([]);
+
+  // Check if we're in admin panel (always true for this component)
+  const isAdminPanel = true;
 
   useEffect(() => {
     const loadCourses = async () => {
@@ -188,6 +197,108 @@ const AdminCourses = () => {
     }
   };
 
+  const handleSectionImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const result = reader.result as string;
+          setSectionForm(prev => ({ ...prev, image: file, imagePreview: result }));
+        };
+        reader.readAsDataURL(file);
+      } else {
+        toast.error('Please select a valid image file');
+      }
+    }
+  };
+
+  const clearSectionImage = () => {
+    setSectionForm(prev => ({ ...prev, image: null, imagePreview: '' }));
+  };
+
+  const createNewSectionFromModal = async () => {
+    // Form validation
+    if (!sectionForm.name.trim()) {
+      toast.error('Please enter a section name');
+      return;
+    }
+
+    if (sectionForm.name.trim().length < 2) {
+      toast.error('Section name must be at least 2 characters long');
+      return;
+    }
+
+    if (sectionForm.name.trim().length > 50) {
+      toast.error('Section name must be less than 50 characters');
+      return;
+    }
+
+    if (!sectionForm.department) {
+      toast.error('Please select a department');
+      return;
+    }
+
+    // Validate department value
+    const validDepartments = ['Degree College', 'Paramedical Science'];
+    if (!validDepartments.includes(sectionForm.department)) {
+      toast.error('Invalid department selected');
+      return;
+    }
+
+    try {
+      const formData = new FormData();
+      formData.append('name', sectionForm.name.trim());
+      formData.append('department', sectionForm.department);
+      
+      // Add image if selected
+      if (sectionForm.image) {
+        formData.append('image', sectionForm.image);
+        console.log('DEBUG: Adding image to FormData:', sectionForm.image.name, sectionForm.image.type, sectionForm.image.size);
+      } else {
+        console.log('DEBUG: No image selected');
+      }
+      
+      console.log('DEBUG: Sending section creation request with FormData');
+      
+      const response = await fetch('/api/sections', {
+        method: 'POST',
+        // Don't set Content-Type header - browser will set it automatically for FormData
+        body: formData,
+      });
+
+      console.log('DEBUG: Response status:', response.status);
+      
+      const responseData = await response.json();
+      console.log('DEBUG: Response data:', responseData);
+
+      if (response.ok) {
+        const newSection = responseData;
+        
+        // Refetch sections to get updated data
+        const sectionsData = await sectionStorage.getSections();
+        setCategories(sectionsData);
+        
+        // Reset form and close modal
+        setSectionForm({ 
+          name: '', 
+          department: 'Degree College',
+          image: null,
+          imagePreview: ''
+        });
+        setModal({ open: false, editing: null });
+        toast.success(`Section "${sectionForm.name}" created successfully`);
+      } else {
+        // Show the actual server error message
+        const errorMessage = responseData.error || responseData.message || 'Failed to create section';
+        toast.error(errorMessage);
+      }
+    } catch (error) {
+      console.error('Error creating section:', error);
+      toast.error('Network error. Please try again.');
+    }
+  };
+
   const createNewSection = async () => {
     if (!newSectionName.trim()) {
       toast.error('Please enter a section name');
@@ -203,7 +314,8 @@ const AdminCourses = () => {
     const newSection = {
       name: sectionId,
       title: sectionTitle,
-      color: randomColor
+      color: randomColor,
+      department: 'Degree College' // Add missing department field
     };
 
     try {
@@ -259,61 +371,81 @@ const AdminCourses = () => {
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-display font-bold gradient-text">Manage Courses</h1>
         
-        {/* Section Creation */}
-        <div className="flex items-center gap-2">
-          <input
-            type="text"
-            placeholder="Enter section name (e.g., BCA, MBA)"
-            value={newSectionName}
-            onChange={(e) => setNewSectionName(e.target.value)}
-            onKeyPress={(e) => e.key === 'Enter' && createNewSection()}
-            className="px-3 py-2 rounded-lg border border-border bg-background text-foreground placeholder-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary outline-none transition-colors text-sm"
-          />
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={createNewSection}
-            className="gradient-primary-bg text-primary-foreground px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2"
-          >
-            <Plus size={16} />
-            Create Section
-          </motion.button>
-        </div>
+        {/* Section Creation Button */}
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={() => setModal({ open: true, editing: null, type: 'section' })}
+          className="gradient-primary-bg text-primary-foreground px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2"
+        >
+          <Plus size={16} />
+          Create Section
+        </motion.button>
       </div>
 
       <div className="space-y-8">
         {categories.map(category => {
           const categoryCourses = getCoursesByCategory(category.name);
+          console.log('DEBUG: Section data:', category);
+          console.log('DEBUG: Background image:', category.backgroundImage);
           return (
-            <div key={category.id} className="glass-panel rounded-2xl p-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-display font-bold">{category.title}</h2>
-                <div className="flex items-center gap-2">
-                  <span className={`px-3 py-1 rounded-full text-sm font-medium ${category.color}`}>
-                    {categoryCourses.length} {categoryCourses.length === 1 ? 'Course' : 'Courses'}
-                  </span>
-                  {/* Add Course Button */}
-                  <motion.button
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.9 }}
-                    onClick={() => openNew(category.name)}
-                    className="p-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-lg"
-                    title={`Add course to ${category.title}`}
-                  >
-                    <Plus size={16} />
-                  </motion.button>
-                  {/* Delete Section Button */}
-                  <motion.button
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.9 }}
-                    onClick={() => deleteSection(category._id || category.id, category.title)}
-                    className="p-2 rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors shadow-lg"
-                    title={`Delete section ${category.title}`}
-                  >
-                    <Trash2 size={16} />
-                  </motion.button>
+            <div key={category.id} 
+              className={`glass-panel rounded-2xl ${!isAdminPanel && category.backgroundImage ? 'overflow-hidden' : ''} p-6`}
+              style={{
+                backgroundImage: !isAdminPanel && category.backgroundImage ? `url(${category.backgroundImage})` : 'none',
+                backgroundSize: !isAdminPanel && category.backgroundImage ? 'cover' : 'auto',
+                backgroundPosition: 'center',
+                backgroundRepeat: 'no-repeat'
+              }}
+            >
+              {/* Overlay for better text visibility when image is present (only in frontend) */}
+              {!isAdminPanel && category.backgroundImage && (
+                <div className="absolute inset-0 bg-black/40" />
+              )}
+              
+              <div className={`${!isAdminPanel && category.backgroundImage ? 'relative' : ''}`}>
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className={`text-xl font-display font-bold ${!isAdminPanel && category.backgroundImage ? 'text-white' : ''}`}>
+                    {category.title}
+                  </h2>
+                  <div className="flex items-center gap-2">
+                    <span className={`px-3 py-1 rounded-full text-sm font-medium ${
+                      !isAdminPanel && category.backgroundImage 
+                        ? 'bg-white/90 text-gray-800' 
+                        : category.color
+                    }`}>
+                      {categoryCourses.length} {categoryCourses.length === 1 ? 'Course' : 'Courses'}
+                    </span>
+                    {/* Add Course Button */}
+                    <motion.button
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.9 }}
+                      onClick={() => openNew(category.name)}
+                      className={`p-2 rounded-full transition-colors shadow-lg ${
+                        !isAdminPanel && category.backgroundImage
+                          ? 'bg-white text-gray-800 hover:bg-white/90'
+                          : 'bg-primary text-primary-foreground hover:bg-primary/90'
+                      }`}
+                      title={`Add course to ${category.title}`}
+                    >
+                      <Plus size={16} />
+                    </motion.button>
+                    {/* Delete Section Button */}
+                    <motion.button
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.9 }}
+                      onClick={() => deleteSection(category._id || category.id, category.title)}
+                      className={`p-2 rounded-full transition-colors shadow-lg ${
+                        !isAdminPanel && category.backgroundImage
+                          ? 'bg-red-500 text-white hover:bg-red-600'
+                          : 'bg-destructive text-destructive-foreground hover:bg-destructive/90'
+                      }`}
+                      title={`Delete section ${category.title}`}
+                    >
+                      <Trash2 size={16} />
+                    </motion.button>
+                  </div>
                 </div>
-              </div>
 
               {loading ? (
                 <div className="grid gap-4">
@@ -382,6 +514,7 @@ const AdminCourses = () => {
                   <p className="text-sm text-muted-foreground mt-1">Click the "+" button above to create a {category.title.split(' - ')[0]} course.</p>
                 </div>
               )}
+              </div>
             </div>
           );
         })}
@@ -405,45 +538,127 @@ const AdminCourses = () => {
               className="glass-panel rounded-3xl p-8 max-w-lg w-full max-h-[90vh] flex flex-col"
             >
               <div className="flex items-center justify-between mb-6 flex-shrink-0">
-                <h2 className="text-xl font-display font-bold">{modal.editing ? 'Edit Course' : 'Add Course'}</h2>
+                <h2 className="text-xl font-display font-bold">
+                  {modal.type === 'section' ? 'Create Section' : (modal.editing ? 'Edit Course' : 'Add Course')}
+                </h2>
                 <button onClick={() => setModal({ open: false, editing: null })}>
                   <X size={20} />
                 </button>
               </div>
-              <div className="space-y-4 overflow-y-auto flex-1">
-                {/* Image Upload Section */}
-                <div className="space-y-2">
-                  <label className="block text-sm font-medium text-gray-700">Course Cover Image</label>
-                  
-                  {/* Image Preview */}
-                  {form.imagePreview && (
-                    <div className="relative w-full h-32 bg-gray-100 rounded-lg overflow-hidden">
-                      <img 
-                        src={form.imagePreview} 
-                        alt="Course preview" 
-                        className="w-full h-full object-cover"
+
+              {/* Section Form */}
+              {modal.type === 'section' ? (
+                <div className="space-y-4 overflow-y-auto flex-1">
+                  {/* Image Upload Section */}
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium text-gray-700">Background Image</label>
+                    
+                    {/* Image Preview */}
+                    {sectionForm.imagePreview && (
+                      <div className="relative w-full h-32 bg-gray-100 rounded-lg overflow-hidden">
+                        <img 
+                          src={sectionForm.imagePreview} 
+                          alt="Section background preview" 
+                          className="w-full h-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={clearSectionImage}
+                          className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition-colors"
+                        >
+                          <X size={16} />
+                        </button>
+                      </div>
+                    )}
+                    
+                    {/* File Input */}
+                    <div className="relative">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleSectionImageChange}
+                        className="w-full px-4 py-3 rounded-xl bg-white border border-gray-300 text-gray-900 placeholder-gray-400 focus:border-primary focus:ring-2 focus:ring-primary outline-none transition-colors file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-primary-foreground hover:file:bg-primary/90"
                       />
-                      <button
-                        type="button"
-                        onClick={clearImage}
-                        className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition-colors"
-                      >
-                        <X size={16} />
-                      </button>
                     </div>
-                  )}
-                  
-                  {/* File Input */}
-                  <div className="relative">
+                    <p className="text-xs text-gray-500">Supported formats: JPG, PNG, JPEG, WebP (Max 2MB)</p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium text-gray-700">Section Name</label>
                     <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleImageChange}
-                      className="w-full px-4 py-3 rounded-xl bg-white border border-gray-300 text-gray-900 placeholder-gray-400 focus:border-primary focus:ring-2 focus:ring-primary outline-none transition-colors file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-primary-foreground hover:file:bg-primary/90"
+                      type="text"
+                      placeholder="Enter section name (e.g., MBA, MCA)"
+                      value={sectionForm.name}
+                      onChange={(e) => setSectionForm(prev => ({ ...prev, name: e.target.value }))}
+                      className="w-full px-4 py-3 rounded-xl bg-white border border-gray-300 text-gray-900 placeholder-gray-400 focus:border-primary focus:ring-2 focus:ring-primary outline-none transition-colors"
                     />
                   </div>
-                  <p className="text-xs text-gray-500">Supported formats: JPG, PNG, JPEG, WebP (Max 2MB)</p>
+
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium text-gray-700">Select Department</label>
+                    <select
+                      value={sectionForm.department}
+                      onChange={(e) => setSectionForm(prev => ({ ...prev, department: e.target.value }))}
+                      className="w-full px-4 py-3 rounded-xl bg-white border border-gray-300 text-gray-900 focus:border-primary focus:ring-2 focus:ring-primary outline-none transition-colors"
+                    >
+                      <option value="Degree College">Degree College</option>
+                      <option value="Paramedical Science">Paramedical Science</option>
+                    </select>
+                  </div>
+
+                  <div className="flex gap-3 pt-4">
+                    <button
+                      type="button"
+                      onClick={() => setModal({ open: false, editing: null })}
+                      className="flex-1 px-4 py-3 rounded-xl bg-gray-100 text-gray-700 font-medium hover:bg-gray-200 transition-colors"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={createNewSectionFromModal}
+                      className="flex-1 px-4 py-3 rounded-xl gradient-primary-bg text-primary-foreground font-semibold hover:opacity-90 transition-opacity"
+                    >
+                      Create Section
+                    </button>
+                  </div>
                 </div>
+              ) : (
+                /* Course Form (existing) */
+                <div className="space-y-4 overflow-y-auto flex-1">
+                  {/* Image Upload Section */}
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium text-gray-700">Course Cover Image</label>
+                    
+                    {/* Image Preview */}
+                    {form.imagePreview && (
+                      <div className="relative w-full h-32 bg-gray-100 rounded-lg overflow-hidden">
+                        <img 
+                          src={form.imagePreview} 
+                          alt="Course preview" 
+                          className="w-full h-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={clearImage}
+                          className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition-colors"
+                        >
+                          <X size={16} />
+                        </button>
+                      </div>
+                    )}
+                    
+                    {/* File Input */}
+                    <div className="relative">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageChange}
+                        className="w-full px-4 py-3 rounded-xl bg-white border border-gray-300 text-gray-900 placeholder-gray-400 focus:border-primary focus:ring-2 focus:ring-primary outline-none transition-colors file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-primary-foreground hover:file:bg-primary/90"
+                      />
+                    </div>
+                    <p className="text-xs text-gray-500">Supported formats: JPG, PNG, JPEG, WebP (Max 2MB)</p>
+                  </div>
 
                 <input 
                   placeholder="Course Name" 
@@ -458,15 +673,15 @@ const AdminCourses = () => {
                   className="w-full px-4 py-3 rounded-xl bg-white border border-gray-300 text-gray-900 placeholder-gray-400 focus:border-primary focus:ring-2 focus:ring-primary outline-none transition-colors" 
                 />
                 <input 
-                  placeholder="Seats" 
-                  type="number" 
+                  placeholder="Number of Seats" 
+                  type="number"
                   value={form.seats} 
                   onChange={e => setForm(prev => ({ ...prev, seats: e.target.value }))} 
                   className="w-full px-4 py-3 rounded-xl bg-white border border-gray-300 text-gray-900 placeholder-gray-400 focus:border-primary focus:ring-2 focus:ring-primary outline-none transition-colors" 
                 />
                 <textarea 
-                  placeholder="Description" 
-                  rows={3} 
+                  placeholder="Course Description" 
+                  rows={4}
                   value={form.description} 
                   onChange={e => setForm(prev => ({ ...prev, description: e.target.value }))} 
                   className="w-full px-4 py-3 rounded-xl bg-white border border-gray-300 text-gray-900 placeholder-gray-400 focus:border-primary focus:ring-2 focus:ring-primary outline-none transition-colors resize-none" 
@@ -479,7 +694,8 @@ const AdminCourses = () => {
                 >
                   {modal.editing ? 'Update' : 'Add'} Course
                 </motion.button>
-              </div>
+                </div>
+              )}
             </motion.div>
           </motion.div>
         )}

@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, Clock, Users, X } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { BookOpen, Clock, Users } from 'lucide-react';
+import Link from 'next/link';
 import PageLayout from '@/components/PageLayout';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { SectionHeading } from '@/components/SectionHeading';
@@ -11,7 +12,6 @@ import { courseStorage } from '@/utils/courseStorage';
 
 const CoursesPage = () => {
   const [courses, setCourses] = useState<any[]>([]);
-  const [selected, setSelected] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
 
   // Helper function to group courses by category dynamically
@@ -153,36 +153,37 @@ const CoursesPage = () => {
                               whileHover={{ scale: 1.04, y: -8 }}
                               whileTap={{ scale: 0.98 }}
                               transition={{ type: "spring", stiffness: 300 }}
-                              onClick={() => setSelected(course)}
                               className="glass-panel rounded-2xl cursor-pointer group h-full overflow-hidden"
                             >
-                              {/* Course Image */}
-                              <div className="w-full h-40 bg-gray-100 relative overflow-hidden">
-                                {course.image ? (
-                                  <img 
-                                    src={course.image} 
-                                    alt={course.name}
-                                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                                  />
-                                ) : (
-                                  <div className="w-full h-full gradient-primary-bg flex items-center justify-center">
-                                    <BookOpen size={32} className="text-primary-foreground" />
-                                  </div>
-                                )}
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                              </div>
-                              
-                              <div className="p-6">
-                                <h3 className="font-display font-bold text-lg mb-2 group-hover:text-primary transition-colors">{course.name}</h3>
-                                <p className="text-sm text-foreground mb-4 line-clamp-2">{course.description}</p>
-                                <div className="flex items-center gap-4 text-xs text-foreground">
-                                  <span className="flex items-center gap-1"><Clock size={12} />{course.duration}</span>
-                                  <span className="flex items-center gap-1"><Users size={12} />{course.seats} Seats</span>
-                                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${categoryInfo.color}`}>
-                                    {course.category}
-                                  </span>
+                              <Link href={`/course-details/${course._id || course.id}`}>
+                                {/* Course Image */}
+                                <div className="w-full h-40 bg-gray-100 relative overflow-hidden">
+                                  {course.image ? (
+                                    <img 
+                                      src={course.image} 
+                                      alt={course.name}
+                                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                                    />
+                                  ) : (
+                                    <div className="w-full h-full gradient-primary-bg flex items-center justify-center">
+                                      <BookOpen size={32} className="text-primary-foreground" />
+                                    </div>
+                                  )}
+                                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                                 </div>
-                              </div>
+                                
+                                <div className="p-6">
+                                  <h3 className="font-display font-bold text-lg mb-2 group-hover:text-primary transition-colors">{course.name}</h3>
+                                  <p className="text-sm text-foreground mb-4 line-clamp-2">{course.description}</p>
+                                  <div className="flex items-center gap-4 text-xs text-foreground">
+                                    <span className="flex items-center gap-1"><Clock size={12} />{course.duration}</span>
+                                    <span className="flex items-center gap-1"><Users size={12} />{course.seats} Seats</span>
+                                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${categoryInfo.color}`}>
+                                      {course.category}
+                                    </span>
+                                  </div>
+                                </div>
+                              </Link>
                             </motion.div>
                           </ScrollReveal>
                         ))}
@@ -200,54 +201,6 @@ const CoursesPage = () => {
           )}
         </div>
       </section>
-
-      {/* Course Details Modal */}
-      <AnimatePresence>
-        {selected && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/80"
-            onClick={() => setSelected(null)}
-          >
-            <motion.div
-              initial={{ scale: 0.8 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0.8 }}
-              onClick={e => e.stopPropagation()}
-              className="glass-panel rounded-2xl p-8 max-w-2xl w-full"
-            >
-              <div className="flex justify-between items-center mb-6">
-                <h3 className="text-xl font-display font-bold">{selected.name}</h3>
-                <button onClick={() => setSelected(null)}>
-                  <X size={20} />
-                </button>
-              </div>
-              <div className="space-y-4">
-                <div className="w-full h-48 rounded-xl overflow-hidden mb-4">
-                  <img 
-                    src={selected.image || '/placeholder-course.jpg'} 
-                    alt={selected.name}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <p className="text-foreground">{selected.description}</p>
-                <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div className="flex items-center gap-2">
-                    <Clock size={16} className="text-muted-foreground" />
-                    <span>{selected.duration}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Users size={16} className="text-muted-foreground" />
-                    <span>{selected.seats} Seats Available</span>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
       
       <FloatingActions />
     </PageLayout>

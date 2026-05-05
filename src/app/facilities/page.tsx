@@ -97,8 +97,7 @@ const FacilitiesPage = () => {
                   <motion.div
                     whileHover={{ y: -10, scale: 1.03 }}
                     transition={{ type: "spring", stiffness: 300 }}
-                    className={`glass-panel rounded-2xl overflow-hidden group cursor-pointer h-full ${modal ? 'opacity-50' : ''}`}
-                    onClick={() => viewFacility(f)}
+                    className={`glass-panel rounded-2xl overflow-hidden group h-full ${modal ? 'opacity-50' : ''}`}
                   >
                   <div className="h-48 rounded-2xl overflow-hidden flex items-center justify-center relative">
                     {f.image ? (
@@ -119,7 +118,13 @@ const FacilitiesPage = () => {
                         </div>
                       </div>
                     ) : (
-                      <div className="w-full h-full gradient-primary-bg flex items-center justify-center relative overflow-hidden">
+                      <div 
+                        className="w-full h-full gradient-primary-bg flex items-center justify-center relative overflow-hidden cursor-pointer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setLightboxFacility(f);
+                        }}
+                      >
                         <motion.div
                           animate={{ rotate: 360 }}
                           transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
@@ -192,13 +197,7 @@ const FacilitiesPage = () => {
               <h2 className="text-3xl font-display font-bold mb-4">{lightboxFacility.name}</h2>
               <p className="text-lg text-white/90 mb-6 leading-relaxed">{lightboxFacility.description}</p>
               
-              <div className="space-y-3 border-t border-white/20 pt-4">
-                <div>
-                  <h4 className="text-sm font-medium text-white/60 mb-1">Added Date</h4>
-                  <p className="font-semibold text-white/90">{lightboxFacility.addedDate}</p>
-                </div>
-              </div>
-            </div>
+                          </div>
           </motion.div>
         </motion.div>
       )}
@@ -235,11 +234,6 @@ const FacilitiesPage = () => {
               <div>
                 <h3 className="text-lg font-semibold mb-2">{selectedFacility.name}</h3>
                 <p className="text-muted-foreground">{selectedFacility.description}</p>
-              </div>
-              
-              <div>
-                <h4 className="text-sm font-medium text-muted-foreground mb-1">Added Date</h4>
-                <p className="font-semibold">{selectedFacility.addedDate}</p>
               </div>
             </div>
             

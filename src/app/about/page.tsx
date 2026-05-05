@@ -48,16 +48,18 @@
 // export default AboutPage;
 'use client';
 
+import { useState } from 'react';
 import Image from 'next/image';
 import PageLayout from '@/components/PageLayout';
 import { FloatingActions } from '@/components/FloatingActions';
 import { SectionHeading } from '@/components/SectionHeading';
 import { ScrollReveal } from '@/components/ScrollReveal';
-import { GraduationCap, Award, Users, BookOpen } from 'lucide-react';
+import { GraduationCap, Award, Users, BookOpen, X } from 'lucide-react';
 import { collegeInfo } from '@/data/mockData';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const AboutPage = () => {
+  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   return (
     <PageLayout>
       {/* Hero Section */}
@@ -192,10 +194,82 @@ const AboutPage = () => {
                   working in prestigious healthcare institutions across the country.
                 </p>
               </div>
+
+              <ScrollReveal delay={0.2}>
+                <div className="mb-12 mt-12">
+                  <h2 className="text-3xl md:text-4xl font-display font-bold gradient-text mb-8 text-center">Our College</h2>
+                  
+                  <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {[
+                      { image: 'College1.jpeg', title: 'Main Building' },
+                      { image: 'College2.jpeg', title: 'Laboratories' },
+                      { image: 'College3.jpeg', title: 'Classrooms' },
+                      { image: 'College4.jpeg', title: 'Library' }
+                    ].map((college, i) => (
+                      <ScrollReveal key={college.title} delay={i * 0.1}>
+                        <motion.div
+                          whileHover={{ scale: 1.02, y: -5 }}
+                          transition={{ duration: 0.3 }}
+                          className="glass-panel rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer"
+                          onClick={() => setLightboxImage(`/images/${college.image}`)}
+                        >
+                          <div className="relative w-full h-48 overflow-hidden">
+                            <Image
+                              src={`/images/${college.image}`}
+                              alt={college.title}
+                              fill
+                              className="object-cover transition-transform duration-300 hover:scale-110"
+                            />
+                          </div>
+                        </motion.div>
+                      </ScrollReveal>
+                    ))}
+                  </div>
+                </div>
+              </ScrollReveal>
             </div>
           </ScrollReveal>
         </div>
       </div>
+
+      {/* Lightbox for College Images */}
+      <AnimatePresence>
+        {lightboxImage && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90"
+            onClick={() => setLightboxImage(null)}
+          >
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 300 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-w-4xl max-h-[90vh] w-full h-full"
+            >
+              <button
+                onClick={() => setLightboxImage(null)}
+                className="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/20 backdrop-blur-sm hover:bg-white/30 transition-colors"
+              >
+                <X size={24} className="text-white" />
+              </button>
+              
+              <div className="relative w-full h-full flex items-center justify-center">
+                <Image
+                  src={lightboxImage}
+                  alt="College building"
+                  fill
+                  className="object-contain"
+                  priority
+                />
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <FloatingActions />
     </PageLayout>

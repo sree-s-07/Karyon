@@ -123,6 +123,9 @@
   .hero-gradient {
     background: var(--gradient-hero);
   }
+  .quick-enquiry-heading {
+    color: #14b8a6 !important;
+  }
 }
 
 @layer utilities {

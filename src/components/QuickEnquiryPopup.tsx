@@ -77,7 +77,7 @@ export const QuickEnquiryPopup = ({ isOpen, onClose }: QuickEnquiryPopupProps) =
           >
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-xl font-bold font-display gradient-text mb-1">Quick Enquiry</h3>
+                <h3 className="text-xl font-bold font-display mb-1 quick-enquiry-heading">Quick Enquiry</h3>
                 <p className="text-xs text-muted-foreground">We'll respond within 24 hours</p>
               </div>
               <button

@@ -1,9 +1,22 @@
 'use client';
 
-import { motion, AnimatePresence } from 'framer-motion';
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
-import { ArrowRight, GraduationCap, BookOpen, Stethoscope, Award, ChevronDown, Quote, X, Mail, User, MessageSquare, Star } from 'lucide-react';
+import Image from 'next/image';
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+  ArrowRight, 
+  GraduationCap, 
+  Stethoscope,
+  Award,
+  TrendingUp,
+  BookOpen,
+  Quote,
+  Star,
+  MessageSquare,
+  X,
+  User
+} from 'lucide-react';
 import PageLayout from '@/components/PageLayout';
 import TestimonialModal from '@/components/TestimonialModal';
 import { AnimatedCounter } from '@/components/AnimatedCounter';
@@ -15,99 +28,26 @@ import { stats, facilities } from '@/data/mockData';
 import { contentStorage } from '@/utils/contentStorage';
 import { courseStorage } from '@/utils/courseStorage';
 import { facilityStorage } from '@/utils/facilityStorage';
-import heroBg from '@/assets/hero-bg.jpg';
 
-
-const HomePage = () => {
-  const [loading, setLoading] = useState(true);
+export default function HomePage() {
   const [mounted, setMounted] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [showPopup, setShowPopup] = useState(false);
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+  const [coursesData, setCoursesData] = useState<any[]>([]);
+  const [sections, setSections] = useState<any[]>([]);
   const [facilitiesData, setFacilitiesData] = useState<any[]>([]);
+  const [testimonials, setTestimonials] = useState<any[]>([]);
+  const [collegeInfo, setCollegeInfo] = useState({ name: '', established: 2020, description: '' });
   const [selectedFacility, setSelectedFacility] = useState<any | null>(null);
   const [facilityModal, setFacilityModal] = useState(false);
-  const [coursesData, setCoursesData] = useState<any[]>([]);
-  const [testimonials, setTestimonials] = useState<any[]>([]);
-  const [sections, setSections] = useState<any[]>([]);
-  const [showNotification, setShowNotification] = useState(false);
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [collegeInfo, setCollegeInfo] = useState({
-    name: '',
-    established: 2020,
-    description: ''
-  });
   const [testimonialModal, setTestimonialModal] = useState(false);
   const [testimonialSuccess, setTestimonialSuccess] = useState(false);
-    const heroRef = useRef(null);
+  const [showNotification, setShowNotification] = useState(false);
+  const heroRef = useRef<HTMLDivElement>(null);
 
-  // Helper function to organize courses into dynamic categories
-  const organizeCourses = (courses: any[]) => {
-    if (!courses || courses.length === 0) {
-      return [];
-    }
-
-    // Group courses by category
-    const groupedCourses: Record<string, any[]> = courses.reduce((acc, course) => {
-      const category = course.category || 'OTHER';
-      if (!acc[category]) {
-        acc[category] = [];
-      }
-      acc[category].push(course);
-      return acc;
-    }, {});
-
-    // Convert to array and create category objects
-    const categoryObjects = Object.entries(groupedCourses).map(([category, categoryCourses]) => {
-      // Define category display info
-      const categoryInfo = getCategoryDisplayInfo(category);
-      
-      return {
-        id: category.toLowerCase(),
-        name: categoryInfo.name,
-        description: categoryInfo.description,
-        icon: categoryInfo.icon,
-        courses: categoryCourses.slice(0, 4) // Limit to 4 courses per category
-      };
-    });
-
-    // Sort categories by priority and then by course count
-    return categoryObjects.sort((a, b) => {
-      const priorityOrder = ['BSC', 'BCOM', 'BMLT', 'DMLT', 'UPCOMING'];
-      const aIndex = priorityOrder.indexOf(a.id.toUpperCase());
-      const bIndex = priorityOrder.indexOf(b.id.toUpperCase());
-      
-      if (aIndex !== -1 && bIndex !== -1) return aIndex - bIndex;
-      if (aIndex !== -1) return -1;
-      if (bIndex !== -1) return 1;
-      
-      return b.courses.length - a.courses.length; // Sort by course count if not in priority list
-    });
-  };
-
-  // Helper function to get category display information
-  const getCategoryDisplayInfo = (category: string) => {
-    // First try to find matching section from database
-    const section = sections.find(s => s.name === category);
-    if (section) {
-      return {
-        name: section.title,
-        description: `${section.title}`,
-        icon: 'BookOpen'
-      };
-    }
-
-    // Fallback to hardcoded mapping for known categories
-    const categoryMap = {
-      'BSC': {
-        name: 'BSC',
-        description: 'Bachelor of Science',
-        icon: 'GraduationCap'
-      },
-      'BCOM': {
-        name: 'BCOM',
-        description: 'Bachelor of Commerce',
-        icon: 'Briefcase'
-      },
+  const getCategoryInfo = (category: string) => {
+    const categoryMap: Record<string, any> = {
       'BMLT': {
         name: 'BMLT',
         description: 'Bachelor of Medical Laboratory Technology',
@@ -318,7 +258,7 @@ const HomePage = () => {
     <PageLayout>
       {/* Hero */}
       <section ref={heroRef} className="relative min-h-screen flex items-center overflow-hidden">
-        <div className="fixed inset-0 bg-center bg-cover bg-no-repeat -z-10" style={{ backgroundImage: `url(${heroBg.src})`, filter: 'brightness(1.3)' }}>
+        <div className="fixed inset-0 bg-center bg-cover bg-no-repeat -z-10" style={{ backgroundImage: `url(/images/College3.jpeg)`, filter: 'brightness(1.3)' }}>
           <div className="absolute inset-0 bg-black/70" />
           <div className="absolute inset-0 mesh-bg" />
         </div>
@@ -342,8 +282,6 @@ const HomePage = () => {
               className="text-4xl md:text-6xl lg:text-7xl font-display font-extrabold leading-tight mb-6 drop-shadow-lg"
             >
               <span className="gradient-text">Karyon College</span>
-              <br />
-              <span className="text-white">Of Paramedical Science</span>
             </motion.h1>
 
             <motion.p
@@ -370,9 +308,7 @@ const HomePage = () => {
             </motion.div>
           </div>
         </div>
-
-        
-                      </section>
+      </section>
 
       {/* Stats */}
       <section className="py-16 mesh-bg">
@@ -396,7 +332,7 @@ const HomePage = () => {
             transition={{ duration: 0.5 }}
             className="text-3xl md:text-4xl font-display font-bold gradient-text mb-3"
           >
-            Our Courses
+            Our Programs
           </motion.h2>
           <motion.p 
             initial={{ opacity: 0, y: 20 }}
@@ -405,51 +341,76 @@ const HomePage = () => {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="text-white max-w-2xl mx-auto"
           >
-            Explore our comprehensive range of paramedical programs
+            Explore our comprehensive range of paramedical and degree programs
           </motion.p>
           <div className="w-20 h-1 gradient-primary-bg rounded-full mx-auto mt-4" />
         </div>
           <div className="grid md:grid-cols-2 gap-6">
-            {organizeCourses(coursesData).map((category, i) => (
-              <ScrollReveal key={category.id} delay={i * 0.1}>
-                <Link href="/courses">
-                  <motion.div
-                    whileHover={{ scale: 1.03, y: -5 }}
-                    transition={{ type: "spring", stiffness: 300 }}
-                    className="glass-panel rounded-2xl p-6 h-full cursor-pointer group"
-                  >
-                    <div className="w-12 h-12 rounded-xl gradient-primary-bg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                      {category.icon === "GraduationCap" && <GraduationCap size={22} className="text-primary-foreground" />}
-                      {category.icon === "Award" && <Award size={22} className="text-primary-foreground" />}
-                      {category.icon === "Stethoscope" && <Stethoscope size={22} className="text-primary-foreground" />}
-                      {category.icon === "BookOpen" && <BookOpen size={22} className="text-primary-foreground" />}
-                      {!["GraduationCap", "Award", "Stethoscope", "BookOpen"].includes(category.icon) && <BookOpen size={22} className="text-primary-foreground" />}
-                    </div>
-                    <div className="flex items-center gap-2 mb-2">
-                      <h3 className="font-display font-bold text-lg">{category.name}</h3>
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        category.id === 'bsc' ? 'bg-blue-100 text-blue-800' :
-                        category.id === 'bcom' ? 'bg-green-100 text-green-800' :
-                        category.id === 'bmlt' ? 'bg-purple-100 text-purple-800' :
-                        category.id === 'dmlt' ? 'bg-orange-100 text-orange-800' :
-                        'bg-gray-100 text-gray-800'
-                      }`}>
-                        {category.id.toUpperCase()}
-                      </span>
-                    </div>
-                    <p className="text-sm text-muted-foreground mb-3">{category.description}</p>
-                    <div className="flex items-center justify-between text-xs text-muted-foreground">
-                      <span>{category.courses.length} Available</span>
-                      <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-                    </div>
-                  </motion.div>
-                </Link>
-              </ScrollReveal>
-            ))}
+            <ScrollReveal delay={0.1}>
+              <Link href="/department/paramedical">
+                <motion.div
+                  whileHover={{ scale: 1.03, y: -5 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ type: "spring", stiffness: 300 }}
+                  className="glass-panel rounded-2xl p-6 h-full cursor-pointer group"
+                >
+                  <div className="relative w-full h-40 rounded-xl overflow-hidden mb-4">
+                    <Image
+                      src="/images/Paramedical1.jpg"
+                      alt="Paramedical Science"
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2 mb-2">
+                    <h3 className="font-display font-bold text-lg">Paramedical Science</h3>
+                    <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                      PARAMEDICAL
+                    </span>
+                  </div>
+                  <p className="text-sm text-muted-foreground mb-3">Comprehensive paramedical programs with state-of-the-art facilities and hospital training</p>
+                  <div className="flex items-center justify-between text-xs text-muted-foreground">
+                    <span>15+ Programs Available</span>
+                    <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </motion.div>
+              </Link>
+            </ScrollReveal>
+            
+            <ScrollReveal delay={0.2}>
+              <Link href="/department/degree">
+                <motion.div
+                  whileHover={{ scale: 1.03, y: -5 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ type: "spring", stiffness: 300 }}
+                  className="glass-panel rounded-2xl p-6 h-full cursor-pointer group"
+                >
+                  <div className="relative w-full h-40 rounded-xl overflow-hidden mb-4">
+                    <Image
+                      src="/images/Scholarship.jpg"
+                      alt="Degree College"
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2 mb-2">
+                    <h3 className="font-display font-bold text-lg">Degree College</h3>
+                    <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                      DEGREE
+                    </span>
+                  </div>
+                  <p className="text-sm text-muted-foreground mb-3">Professional degree programs with modern infrastructure and industry-relevant curriculum</p>
+                  <div className="flex items-center justify-between text-xs text-muted-foreground">
+                    <span>10+ Programs Available</span>
+                    <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </motion.div>
+              </Link>
+            </ScrollReveal>
           </div>
           <div className="text-center mt-8">
             <Link href="/courses" className="inline-flex items-center gap-2 text-white font-semibold hover:gap-3 transition-all">
-              View All Courses <ArrowRight size={18} />
+              All Programs <ArrowRight size={18} />
             </Link>
           </div>
         </div>
@@ -487,7 +448,7 @@ const HomePage = () => {
                   className="glass-panel rounded-2xl p-8 text-center group cursor-pointer"
                   onClick={() => viewFacility(f)}
                 >
-                  <div className="w-16 h-16 rounded-2xl overflow-hidden flex items-center justify-center mx-auto mb-4 group-hover:rotate-6 transition-transform">
+                  <div className="w-full h-45 rounded-2xl overflow-hidden flex items-center justify-center mb-4">
                     {f.image ? (
                       <img 
                         src={f.image} 
@@ -701,38 +662,43 @@ const HomePage = () => {
             onClick={() => setFacilityModal(false)}
           >
             <motion.div
-              initial={{ scale: 0.8 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0.8 }}
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              transition={{ type: "spring", damping: 20 }}
+              className="glass-panel rounded-2xl p-6 max-w-md w-full"
               onClick={(e) => e.stopPropagation()}
-              className="glass-panel rounded-3xl p-8 max-w-2xl w-full max-h-[80vh] overflow-y-auto"
             >
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-display font-bold">Facility Details</h2>
-                <button 
-                  onClick={() => setFacilityModal(false)} 
-                  className="p-2 rounded-lg hover:bg-muted transition-colors"
+              <div className="flex justify-between items-start mb-4">
+                <h3 className="font-display font-bold text-xl">{selectedFacility.name}</h3>
+                <button
+                  onClick={() => setFacilityModal(false)}
+                  className="text-muted-foreground hover:text-foreground transition-colors"
                 >
                   <X size={20} />
                 </button>
               </div>
               
-              <div className="space-y-4">
-                <div>
-                  <h3 className="text-lg font-semibold mb-2">{selectedFacility.title}</h3>
-                  <p className="text-muted-foreground">{selectedFacility.description}</p>
-                </div>
-              
-                <div>
-                  <h4 className="text-sm font-medium text-muted-foreground mb-1">Added Date</h4>
-                  <p className="font-semibold">{selectedFacility.addedDate}</p>
-                </div>
+              {/* Facility Image */}
+              <div className="relative w-full h-48 rounded-xl overflow-hidden mb-4">
+                {selectedFacility.image ? (
+                  <img 
+                    src={selectedFacility.image} 
+                    alt={selectedFacility.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full gradient-primary-bg flex items-center justify-center">
+                    <GraduationCap size={32} className="text-primary-foreground" />
+                  </div>
+                )}
               </div>
               
-              <div className="flex justify-end mt-6">
+              <p className="text-muted-foreground">{selectedFacility.description}</p>
+              <div className="mt-6 flex justify-end">
                 <button
                   onClick={() => setFacilityModal(false)}
-                  className="px-4 py-2 rounded-lg border border-border hover:bg-muted transition-colors"
+                  className="gradient-primary-bg text-primary-foreground px-4 py-2 rounded-lg font-medium hover:scale-105 transition-transform"
                 >
                   Close
                 </button>
@@ -743,172 +709,112 @@ const HomePage = () => {
       </AnimatePresence>
 
       {/* Testimonial Modal */}
-      <TestimonialModal 
-        isOpen={testimonialModal}
-        onClose={() => setTestimonialModal(false)}
-        onSuccess={handleTestimonialSuccess}
-      />
-
-      {/* CTA */}
-      <section className="py-20">
-        <div className="container mx-auto px-4">
-          <ScrollReveal>
-            <div className="gradient-primary-bg rounded-3xl p-10 md:p-16 text-center relative overflow-hidden">
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-                className="absolute -top-20 -right-20 w-60 h-60 border border-primary-foreground/10 rounded-full"
-              />
-              <h2 className="text-3xl md:text-4xl font-display font-bold text-primary-foreground mb-4">
-                Ready to Start Your Journey?
-              </h2>
-              <p className="text-primary-foreground/80 mb-8 max-w-lg mx-auto">
-                Join Karyon College and build a rewarding career in paramedical science.
-              </p>
-              <div className="flex flex-wrap justify-center gap-4">
-                <Link href="/admissions" className="bg-primary-foreground text-primary px-8 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity">
-                  Apply Now
-                </Link>
-                <a href="tel:8989115868" className="border border-primary-foreground/30 text-primary-foreground px-8 py-3 rounded-xl font-semibold hover:bg-primary-foreground/10 transition-colors">
-                  Call: 8989115868
-                </a>
-                <a href="tel:6262586862" className="border border-primary-foreground/30 text-primary-foreground px-8 py-3 rounded-xl font-semibold hover:bg-primary-foreground/10 transition-colors">
-                  Call: 6262586862
-                </a>
-              </div>
-            </div>
-          </ScrollReveal>
-        </div>
-      </section>
-      
-      {/* Enquiry Popup */}
-      {showPopup && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-        >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            transition={{ type: "spring", stiffness: 300 }}
-            className="bg-background rounded-2xl p-6 max-w-md w-full shadow-2xl border"
-          >
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-xl font-bold font-display">Quick Enquiry</h3>
-              <button
-                onClick={handlePopupClose}
-                className="p-1 rounded-lg hover:bg-muted transition-colors"
-              >
-                <X size={20} className="text-muted-foreground" />
-              </button>
-            </div>
-            
-            <p className="text-sm text-muted-foreground mb-6">
-              Get in touch with us for more information about our courses and admission process.
-            </p>
-            
-            <form onSubmit={handleFormSubmit} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium mb-2">
-                  <User size={16} className="inline mr-1" />
-                  Name
-                </label>
-                <input
-                  type="text"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleInputChange}
-                  required
-                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-gray-900 placeholder-gray-400 bg-white"
-                  placeholder="Enter your name"
-                />
-              </div>
-              
-              <div>
-                <label className="block text-sm font-medium mb-2">
-                  <Mail size={16} className="inline mr-1" />
-                  Email
-                </label>
-                <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleInputChange}
-                  required
-                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-gray-900 placeholder-gray-400 bg-white"
-                  placeholder="Enter your email"
-                />
-              </div>
-              
-              <div>
-                <label className="block text-sm font-medium mb-2">
-                  <MessageSquare size={16} className="inline mr-1" />
-                  Message (Optional)
-                </label>
-                <textarea
-                  name="message"
-                  value={formData.message}
-                  onChange={handleInputChange}
-                  rows={3}
-                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none text-gray-900 placeholder-gray-400 bg-white"
-                  placeholder="Tell us about your interests or any specific questions..."
-                />
-              </div>
-              
-              <div className="flex gap-3 pt-2">
-                <button
-                  type="submit"
-                  className="flex-1 gradient-primary-bg text-primary-foreground px-4 py-2 rounded-lg font-semibold hover:opacity-90 transition-opacity"
-                >
-                  Submit Enquiry
-                </button>
-                <button
-                  type="button"
-                  onClick={handlePopupClose}
-                  className="flex-1 border border-border px-4 py-2 rounded-lg font-semibold hover:bg-muted transition-colors"
-                >
-                  Cancel
-                </button>
-              </div>
-            </form>
-          </motion.div>
-        </motion.div>
-      )}
-      
-      {/* Success Notification */}
       <AnimatePresence>
-        {showNotification && (
-          <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 50 }}
-            className="fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg z-50"
-          >
-            query is submitted
-          </motion.div>
+        {testimonialModal && (
+          <TestimonialModal
+            onClose={() => setTestimonialModal(false)}
+            onSuccess={handleTestimonialSuccess}
+          />
         )}
       </AnimatePresence>
-      
-      {/* Testimonial Success Notification */}
+
+      {/* Success Notification */}
       <AnimatePresence>
         {testimonialSuccess && (
           <motion.div
-            initial={{ opacity: 0, y: 50 }}
+            initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 50 }}
-            className="fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg z-50"
+            exit={{ opacity: 0, y: -20 }}
+            className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 gradient-primary-bg text-primary-foreground px-6 py-3 rounded-lg shadow-lg"
           >
-            Thank you for your testimonial! It will be visible after approval.
+            Thank you for your feedback!
           </motion.div>
         )}
       </AnimatePresence>
-      
+
+      {/* Quick Enquiry Popup */}
+      <AnimatePresence>
+        {showPopup && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-foreground/80"
+            onClick={handlePopupClose}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              transition={{ type: "spring", damping: 20 }}
+              className="glass-panel rounded-2xl p-6 max-w-md w-full"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex justify-between items-start mb-4">
+                <h3 className="font-display font-bold text-xl">Quick Enquiry</h3>
+                <button
+                  onClick={handlePopupClose}
+                  className="text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+              <form onSubmit={handleFormSubmit} className="space-y-4">
+                <div>
+                  <input
+                    type="text"
+                    name="name"
+                    placeholder="Your Name"
+                    value={formData.name}
+                    onChange={handleInputChange}
+                    required
+                    className="w-full px-4 py-2 rounded-lg bg-background/50 border border-border focus:border-primary focus:outline-none transition-colors"
+                  />
+                </div>
+                <div>
+                  <input
+                    type="email"
+                    name="email"
+                    placeholder="Your Email"
+                    value={formData.email}
+                    onChange={handleInputChange}
+                    required
+                    className="w-full px-4 py-2 rounded-lg bg-background/50 border border-border focus:border-primary focus:outline-none transition-colors"
+                  />
+                </div>
+                <div>
+                  <textarea
+                    name="message"
+                    placeholder="Your Message (optional)"
+                    value={formData.message}
+                    onChange={handleInputChange}
+                    rows={3}
+                    className="w-full px-4 py-2 rounded-lg bg-background/50 border border-border focus:border-primary focus:outline-none transition-colors resize-none"
+                  />
+                </div>
+                <div className="flex gap-3">
+                  <button
+                    type="submit"
+                    className="flex-1 gradient-primary-bg text-primary-foreground px-4 py-2 rounded-lg font-medium hover:scale-105 transition-transform"
+                  >
+                    Submit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handlePopupClose}
+                    className="flex-1 glass-panel px-4 py-2 rounded-lg font-medium hover:scale-105 transition-transform"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Floating Actions */}
       <FloatingActions />
     </PageLayout>
   );
-};
-
-export default HomePage;
+}

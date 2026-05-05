@@ -4,6 +4,8 @@ interface CourseSection {
   name: string;
   title: string;
   color: string;
+  department: string;
+  backgroundImage?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -22,6 +24,15 @@ class SectionStorage {
       
       console.log('DEBUG: Sections fetched from API:', sections.length, 'sections');
       console.log('DEBUG: Section data:', sections);
+      
+      // Log each section's backgroundImage specifically
+      sections.forEach((section: any, index: number) => {
+        console.log(`DEBUG: Section ${index + 1} (${section.name}):`, {
+          hasBackgroundImage: !!section.backgroundImage,
+          backgroundImageLength: section.backgroundImage ? section.backgroundImage.length : 0,
+          backgroundImageStart: section.backgroundImage ? section.backgroundImage.substring(0, 50) + '...' : 'none'
+        });
+      });
       
       // Convert MongoDB sections to frontend format
       const formattedSections = sections.map((section: any) => ({

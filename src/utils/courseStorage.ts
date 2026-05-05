@@ -1,4 +1,4 @@
-interface Course {
+export interface Course {
   _id?: string;
   id?: number;
   name: string;
@@ -10,6 +10,10 @@ interface Course {
   createdAt?: string;
   updatedAt?: string;
   category: string;
+  image?: string;
+  price?: number;
+  instructor?: string;
+  status?: 'open' | 'closed';
 }
 
 class CourseStorage {

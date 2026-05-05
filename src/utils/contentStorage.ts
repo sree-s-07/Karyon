@@ -32,7 +32,7 @@ export const contentStorage = {
       return {
         _id: '',
         name: 'Karyon College Of Paramedical Science',
-        phone: '8989115868',
+        phone: '8989115868, 6262586862',
         email: 'karyoncwa07@gmail.com',
         address: 'Hill side homes, Khajri Ring road, Near new RTO office, Manegaon, Dungariya, Chhindwara, 480001',
         description: 'Karyon College Of Paramedical Science provides excellent facilities. The college offers multiple labs, a well-equipped library, and advanced practical training rooms that create a highly supportive and effective learning environment for students.',

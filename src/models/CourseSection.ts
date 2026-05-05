@@ -16,6 +16,17 @@ const CourseSectionSchema = new mongoose.Schema({
     type: String,
     required: true,
     trim: true
+  },
+  department: {
+    type: String,
+    required: true,
+    enum: ['Paramedical Science', 'Degree College'],
+    default: 'Degree College'
+  },
+  backgroundImage: {
+    type: String,
+    required: false,
+    default: null
   }
 }, {
   timestamps: true
