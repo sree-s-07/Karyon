@@ -345,68 +345,78 @@ export default function HomePage() {
           </motion.p>
           <div className="w-20 h-1 gradient-primary-bg rounded-full mx-auto mt-4" />
         </div>
-          <div className="grid md:grid-cols-2 gap-6">
-            <ScrollReveal delay={0.1}>
-              <Link href="/department/paramedical">
-                <motion.div
-                  whileHover={{ scale: 1.03, y: -5 }}
-                  whileTap={{ scale: 0.98 }}
-                  transition={{ type: "spring", stiffness: 300 }}
-                  className="glass-panel rounded-2xl p-6 h-full cursor-pointer group"
-                >
-                  <div className="relative w-full h-40 rounded-xl overflow-hidden mb-4">
-                    <Image
-                      src="/images/Paramedical1.jpg"
-                      alt="Paramedical Science"
-                      fill
-                      className="object-cover"
-                    />
-                  </div>
-                  <div className="flex items-center gap-2 mb-2">
-                    <h3 className="font-display font-bold text-lg">Paramedical Science</h3>
-                    <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                      PARAMEDICAL
-                    </span>
-                  </div>
-                  <p className="text-sm text-muted-foreground mb-3">Comprehensive paramedical programs with state-of-the-art facilities and hospital training</p>
-                  <div className="flex items-center justify-between text-xs text-muted-foreground">
-                    <span>15+ Programs Available</span>
-                    <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </motion.div>
-              </Link>
-            </ScrollReveal>
-            
-            <ScrollReveal delay={0.2}>
-              <Link href="/department/degree">
-                <motion.div
-                  whileHover={{ scale: 1.03, y: -5 }}
-                  whileTap={{ scale: 0.98 }}
-                  transition={{ type: "spring", stiffness: 300 }}
-                  className="glass-panel rounded-2xl p-6 h-full cursor-pointer group"
-                >
-                  <div className="relative w-full h-40 rounded-xl overflow-hidden mb-4">
-                    <Image
-                      src="/images/Scholarship.jpg"
-                      alt="Degree Science"
-                      fill
-                      className="object-cover"
-                    />
-                  </div>
-                  <div className="flex items-center gap-2 mb-2">
-                    <h3 className="font-display font-bold text-lg">Degree Science</h3>
-                    <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                      DEGREE
-                    </span>
-                  </div>
-                  <p className="text-sm text-muted-foreground mb-3">Professional degree programs with modern infrastructure and industry-relevant curriculum</p>
-                  <div className="flex items-center justify-between text-xs text-muted-foreground">
-                    <span>10+ Programs Available</span>
-                    <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </motion.div>
-              </Link>
-            </ScrollReveal>
+          <div className="flex justify-center items-center">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-5xl w-full">
+              <ScrollReveal delay={0.1}>
+                <Link href="/department/paramedical">
+                  <motion.div
+                    whileHover={{ scale: 1.02, y: -8 }}
+                    whileTap={{ scale: 0.98 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                    className="glass-panel rounded-3xl p-8 h-full cursor-pointer group shadow-xl hover:shadow-2xl transition-all duration-300 max-w-[500px] mx-auto lg:mx-0 w-full"
+                  >
+                    <div className="relative w-full h-48 rounded-2xl overflow-hidden mb-6">
+                      <Image
+                        src="/images/Paramedical1.jpg"
+                        alt="Paramedical Science"
+                        fill
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                    </div>
+                    <div className="flex items-center gap-3 mb-3">
+                      <h3 className="font-display font-bold text-xl text-foreground group-hover:text-primary transition-colors">Paramedical Science</h3>
+                      <span className="px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
+                        PARAMEDICAL
+                      </span>
+                    </div>
+                    <p className="text-sm text-muted-foreground mb-4 leading-relaxed">Comprehensive paramedical programs with state-of-the-art facilities and hospital training</p>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium text-foreground">Programs Available</span>
+                      <div className="flex items-center gap-2 text-primary group-hover:gap-3 transition-all">
+                        <span className="text-sm font-medium">Explore</span>
+                        <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+                      </div>
+                    </div>
+                  </motion.div>
+                </Link>
+              </ScrollReveal>
+              
+              <ScrollReveal delay={0.2}>
+                <Link href="/department/degree">
+                  <motion.div
+                    whileHover={{ scale: 1.02, y: -8 }}
+                    whileTap={{ scale: 0.98 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                    className="glass-panel rounded-3xl p-8 h-full cursor-pointer group shadow-xl hover:shadow-2xl transition-all duration-300 max-w-[500px] mx-auto lg:mx-0 w-full"
+                  >
+                    <div className="relative w-full h-48 rounded-2xl overflow-hidden mb-6">
+                      <Image
+                        src="/images/Scholarship.jpg"
+                        alt="Degree Science"
+                        fill
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                    </div>
+                    <div className="flex items-center gap-3 mb-3">
+                      <h3 className="font-display font-bold text-xl text-foreground group-hover:text-primary transition-colors">Degree Science</h3>
+                      <span className="px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">
+                        DEGREE
+                      </span>
+                    </div>
+                    <p className="text-sm text-muted-foreground mb-4 leading-relaxed">Professional degree programs with modern infrastructure and industry-relevant curriculum</p>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium text-foreground">Programs Available</span>
+                      <div className="flex items-center gap-2 text-primary group-hover:gap-3 transition-all">
+                        <span className="text-sm font-medium">Explore</span>
+                        <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+                      </div>
+                    </div>
+                  </motion.div>
+                </Link>
+              </ScrollReveal>
+            </div>
           </div>
           <div className="text-center mt-8">
             <Link href="/courses" className="inline-flex items-center gap-2 text-white font-semibold hover:gap-3 transition-all">
@@ -712,6 +722,7 @@ export default function HomePage() {
       <AnimatePresence>
         {testimonialModal && (
           <TestimonialModal
+            isOpen={testimonialModal}
             onClose={() => setTestimonialModal(false)}
             onSuccess={handleTestimonialSuccess}
           />

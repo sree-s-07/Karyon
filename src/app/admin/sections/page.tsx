@@ -5,10 +5,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Edit, Trash2, X, Building, GraduationCap } from 'lucide-react';
 import { AdminLayout } from '@/components/AdminLayout';
 import { toast } from 'sonner';
+import { Section, SectionsByDepartment } from '@/types/section';
 
 const AdminSections = () => {
-  const [sections, setSections] = useState<any[]>([]);
-  const [modal, setModal] = useState<{ open: boolean; editing: any | null }>({ open: false, editing: null });
+  const [sections, setSections] = useState<Section[]>([]);
+  const [modal, setModal] = useState<{ open: boolean; editing: Section | null }>({ open: false, editing: null });
   const [form, setForm] = useState({ name: '', department: 'Degree Science' });
 
   useEffect(() => {
@@ -27,7 +28,7 @@ const AdminSections = () => {
     loadSections();
   }, []);
 
-  const openEdit = (section: any) => {
+  const openEdit = (section: Section) => {
     setForm({ 
       name: section.name, 
       department: section.department
@@ -102,14 +103,14 @@ const AdminSections = () => {
   };
 
   // Group sections by department
-  const sectionsByDepartment = sections.reduce((acc, section) => {
+  const sectionsByDepartment = sections.reduce((acc: SectionsByDepartment, section) => {
     const dept = section.department || 'Uncategorized';
     if (!acc[dept]) {
       acc[dept] = [];
     }
     acc[dept].push(section);
     return acc;
-  }, {} as Record<string, any[]>);
+  }, {} as SectionsByDepartment);
 
   return (
     <AdminLayout>
@@ -134,7 +135,7 @@ const AdminSections = () => {
             </span>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {(deptSections as any[]).map((section, i) => (
+            {deptSections.map((section, i) => (
               <motion.div
                 key={section._id}
                 initial={{ opacity: 0, y: 20 }}
